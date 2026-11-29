@@ -7,12 +7,15 @@
     if (bal === null) { return; }
     var tx = await state.sb.from('wallet_transactions').select('amount_cents,kind,created_at').order('created_at', { ascending: false }).limit(50);
     var rows = tx.data || [];
+    var tcOn = true;
+    try { tcOn = (await rpc('test_credits_enabled')) !== false; } catch (e) { tcOn = true; }
     page('wallet', t('nav.wallet'),
-      '<div class="card"><div class="muted">' + esc(t('w.balance')) + '</div><h1>' + esc(money(bal)) + '</h1><p class="muted">' + esc(t('w.beta')) + '</p><div class="sp"></div><button class="btn" id="addf">' + esc(t('w.add')) + '</button></div>' +
+      '<div class="card"><div class="muted">' + esc(t('w.balance')) + '</div><h1>' + esc(money(bal)) + '</h1><p class="muted">' + esc(t('w.beta')) + '</p>' + (tcOn ? '<div class="sp"></div><button class="btn" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
       '<h2>' + esc(t('w.history')) + '</h2>' + (rows.length ? rows.map(function (r) {
         return '<div class="card spread"><div><div>' + esc(t('kind.' + r.kind)) + '</div><div class="muted">' + esc(fmtDateTime(r.created_at)) + '</div></div><b class="' + (r.amount_cents >= 0 ? 'good' : 'bad') + '">' + esc(money(r.amount_cents)) + '</b></div>';
       }).join('') : '<p class="muted">' + esc(t('w.none')) + '</p>'));
-    $('#addf').addEventListener('click', async function () {
+    var af = $('#addf');
+    if (af) af.addEventListener('click', async function () {
       var v = window.prompt(t('w.addPrompt'));
       if (v === null) { return; }
       var cents = Math.round(parseFloat(v) * 100);
@@ -216,4 +219,4 @@
 
   boot();
 // END OF FILE app_views2.js
-                 
+                                                                                
