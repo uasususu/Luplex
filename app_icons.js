@@ -50,7 +50,7 @@ function postedDate(v) {
 }
 
 function spinnerHtml() {
-  return '<div class="spin-wrap"><div class="spinner" role="status" aria-label="loading"></div></div>';
+  return '<div class="spin-wrap"><div class="juggle" role="status" aria-label="loading"><span></span><span></span><span></span></div></div>';
 }
 
 function emptyHtml(filtered) {
