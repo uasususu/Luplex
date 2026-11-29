@@ -266,11 +266,10 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     var s = await state.sb.auth.getSession();
     if (!s.data.session) { viewAuth('login'); return; }
     state.user = s.data.session.user;
-        var p = await state.sb.from('profiles').select('full_name,email,phone,verified,created_at').eq('id', state.user.id).single();
+            var p = await state.sb.from('profiles').select('full_name,email,phone,verified_until,created_at').eq('id', state.user.id).single();
     state.profile = p.data || { full_name: '', email: state.user.email };
     try { state.isAdmin = (await rpc('is_admin')) === true; } catch (e) { state.isAdmin = false; }
     try { state.sb.functions.invoke('purge-photos').catch(function () { return null; }); } catch (e) { /* optional cleanup */ }
-    if (!state.profile.phone) { viewPhone(); return; }
     go('explore', {}, true);
   }
 
