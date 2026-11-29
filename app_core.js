@@ -301,7 +301,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     return '<div class="card click listing' + (isFeat ? ' featured' : '') + '" data-id="' + esc(l.id) + '"><div class="imgwrap">' + img + feat + heart + '</div>' +
       '<div class="spread"><b>' + esc(l.title) + '</b><span class="price">' + esc(money(l.price_cents)) + ' / ' + esc(t('per.' + l.period)) + '</span></div>' +
       '<div class="muted">' + esc(cityLabel(l.city)) + ' · ' + esc(rating) + (l.status === 'RENTED' ? ' · ' + esc(t('l.rented')) : '') + '</div>' +
-      '<div class="spread"><span class="muted">' + esc(t('l.host')) + ': ' + esc(l.host_name) + (l.host_verified ? '<span class="badge">' + esc(t('l.verified')) + '</span>' : '') + '</span>' +
+            '<div class="spread"><span class="muted">' + esc(t('l.host')) + ': ' + esc(l.host_name) + (l.host_verified ? verifiedBadge() : '') + '</span>' +
       (postedDate(l.created_at) ? '<span class="muted dt">' + icon('calendar') + postedDate(l.created_at) + '</span>' : '') + '</div></div>';
   }
 
