@@ -1,4 +1,4 @@
-'use strict';
+ 'use strict';
 
 var ICONS = {
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -166,6 +166,18 @@ function bindFeature(l, p, price) {
   });
 }
 
+function viewPhone() {
+  app.innerHTML = '<div class="top"><h1>' + esc(cfg.APP_NAME || 'Luplex') + '</h1></div><div class="card"><h2>' + esc(t('ph.title')) + '</h2>' +
+    '<p class="muted">' + esc(t('ph.desc')) + '</p><label>' + esc(t('auth.phone')) + '</label><input id="phn" type="tel" placeholder="+20…">' +
+    '<div class="sp"></div><button class="btn" id="phsave" style="width:100%">' + esc(t('ph.save')) + '</button></div>';
+  $('#phsave').addEventListener('click', async function () {
+    var phone = $('#phn').value.replace(/[\s()-]/g, '');
+    if (!/^\+?[0-9]{7,15}$/.test(phone)) { toast(t('err.INVALID_PHONE')); return; }
+    var ok = await guard(function () { return rpcVoid('set_my_phone', { p_phone: phone }); });
+    if (ok) { state.profile.phone = phone; go('explore', {}, true); }
+  });
+}
+
 function decorate() {
   ICON_MAP.forEach(function (m) {
     $$(m[0]).forEach(function (el) {
@@ -181,4 +193,4 @@ function decorate() {
   }
 }
 // END OF FILE app_icons.js
-                                          
+                                                                                    
