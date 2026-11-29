@@ -215,10 +215,18 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       (signup ? '<label>' + esc(t('auth.phone')) + '</label><input id="phone" type="tel" autocomplete="tel" placeholder="+20…">' : '') +
       '<label>' + esc(t('auth.password')) + '</label><input id="pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '">' +
       '<div class="sp"></div><button class="btn" id="go" style="width:100%">' + esc(signup ? t('auth.signup') : t('auth.login')) + '</button>' +
-      '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button></div>';
+      '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button>' +
+      (cfg.GOOGLE_LOGIN === true ? '<div class="sp"></div><button class="btn warn" id="gbtn" style="width:100%">' + esc(t('auth.google')) + '</button>' : '') + '</div>';
     $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewAuth(mode); });
     $('#themeA').addEventListener('click', function () { toggleTheme(); viewAuth(mode); });
     $('#swap').addEventListener('click', function () { viewAuth(signup ? 'login' : 'signup'); });
+    var gb = $('#gbtn');
+    if (gb) {
+      gb.addEventListener('click', async function () {
+        var g = await state.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
+        if (g.error) { toast(g.error.message); }
+      });
+    }
     $('#go').addEventListener('click', async function () {
       var btn = $('#go');
       var email = $('#email').value.trim().toLowerCase();
@@ -262,6 +270,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     state.profile = p.data || { full_name: '', email: state.user.email };
     try { state.isAdmin = (await rpc('is_admin')) === true; } catch (e) { state.isAdmin = false; }
     try { state.sb.functions.invoke('purge-photos').catch(function () { return null; }); } catch (e) { /* optional cleanup */ }
+    if (!state.profile.phone) { viewPhone(); return; }
     go('explore', {}, true);
   }
 
@@ -382,4 +391,4 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     }
   }
 // END OF FILE app_core.js
-                                                           
+                   
