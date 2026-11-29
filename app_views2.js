@@ -33,11 +33,16 @@
     try { blocked = await rpc('my_blocked_users'); } catch (e) { blocked = []; }
     var strikes = null;
     try { strikes = await rpc('get_my_strikes'); } catch (e) { strikes = null; }
-    var pr = state.profile || {};
+        var pr = state.profile || {};
+    var vprice = 40000;
+    try { vprice = Number(await rpc('verified_2m_price')) || 40000; } catch (e) { vprice = 40000; }
+    var isVer = !!(pr.verified_until && new Date(pr.verified_until) > new Date());
     var listings = (mine.data || []);
     page('profile', t('nav.profile'),
-      '<div class="card"><b>' + esc(pr.full_name) + '</b><div class="muted">' + esc(pr.email) + '</div><div class="muted" dir="ltr">' + esc(pr.phone || '') + '</div>' +
+      '<div class="card"><b>' + esc(pr.full_name) + '</b>' + (isVer ? '<span class="badge">' + esc(t('l.verified')) + '</span>' : '') + '<div class="muted">' + esc(pr.email) + '</div><div class="muted" dir="ltr">' + esc(pr.phone || '') + '</div>' +
+      (isVer ? '<p class="good">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
       (strikes ? '<p class="bad">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') + '</div>' +
+      '<div class="card spread"><div><b>' + esc(t('l.verified')) + '</b><div class="muted">' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</div></div><button class="btn small" id="buyver">' + esc(money(vprice)) + '</button></div>' +
       '<div class="card spread"><span>' + esc(t('p.language')) + '</span><button class="btn small ghost" id="lang">' + (lang === 'ar' ? 'English' : 'العربية') + '</button></div>' +
       '<div class="card spread"><span>' + esc(t('p.theme')) + '</span>' + themeButtonHtml('themeBtn') + '</div>' +
       '<h2>' + esc(t('p.myListings')) + '</h2>' + (listings.length ? listings.map(function (l) {
@@ -51,6 +56,12 @@
       '<button class="btn ghost" id="out" style="width:100%">' + esc(t('p.logout')) + '</button>');
     $('#lang').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewProfile(); });
     $('#themeBtn').addEventListener('click', function () { toggleTheme(); viewProfile(); });
+    $('#buyver').addEventListener('click', async function () {
+      if (!window.confirm(t('l.verified') + ' — ' + money(vprice) + '?')) { return; }
+      var until = await guard(function () { return rpc('buy_verified_badge'); });
+      if (until) { state.profile.verified_until = until; state.cache = {}; toast(t('l.verified')); viewProfile(); }
+    });
+        
     $$('[data-ml]').forEach(function (c) {
       c.addEventListener('click', async function () {
         try {
