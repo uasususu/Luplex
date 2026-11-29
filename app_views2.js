@@ -39,7 +39,8 @@
     var isVer = !!(pr.verified_until && new Date(pr.verified_until) > new Date());
     var listings = (mine.data || []);
     page('profile', t('nav.profile'),
-      '<div class="card"><b>' + esc(pr.full_name) + '</b>' + (isVer ? '<span class="badge">' + esc(t('l.verified')) + '</span>' : '') + '<div class="muted">' + esc(pr.email) + '</div><div class="muted" dir="ltr">' + esc(pr.phone || '') + '</div>' +
+      '<div class="card"><b>' + esc(pr.full_name) + '</b>' + (isVer ? verifiedBadge() : '') +
+         
       (isVer ? '<p class="good">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
       (strikes ? '<p class="bad">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') + '</div>' +
       '<div class="card spread"><div><b>' + esc(t('l.verified')) + '</b><div class="muted">' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</div></div><button class="btn small" id="buyver">' + esc(money(vprice)) + '</button></div>' +
