@@ -11,9 +11,10 @@
     try { tcOn = (await rpc('test_credits_enabled')) !== false; } catch (e) { tcOn = true; }
     page('wallet', t('nav.wallet'),
       '<div class="card"><div class="muted">' + esc(t('w.balance')) + '</div><h1>' + esc(money(bal)) + '</h1><p class="muted">' + esc(t('w.beta')) + '</p>' + (tcOn ? '<div class="sp"></div><button class="btn" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
-      '<h2>' + esc(t('w.history')) + '</h2>' + (rows.length ? rows.map(function (r) {
-        return '<div class="card spread"><div><div>' + esc(t('kind.' + r.kind)) + '</div><div class="muted">' + esc(fmtDateTime(r.created_at)) + '</div></div><b class="' + (r.amount_cents >= 0 ? 'good' : 'bad') + '">' + esc(money(r.amount_cents)) + '</b></div>';
-      }).join('') : '<p class="muted">' + esc(t('w.none')) + '</p>'));
+      '<div class="card chartcard" id="wchart"></div>' +
+      '<h2>' + esc(t('w.history')) + '</h2>' + (rows.length ? rows.map(historyRowHtml).join('') : '<p class="muted">' + esc(t('w.none')) + '</p>'));
+    mountChart('wchart', tf('w.chart', 'Balance Over Time', 'الرصيد عبر الزمن'), walletView(bal, rows),
+      money, function (v) { return shortNum(v / 100); }, false);
     var af = $('#addf');
     if (af) af.addEventListener('click', async function () {
       var v = window.prompt(t('w.addPrompt'));
@@ -33,14 +34,13 @@
     try { blocked = await rpc('my_blocked_users'); } catch (e) { blocked = []; }
     var strikes = null;
     try { strikes = await rpc('get_my_strikes'); } catch (e) { strikes = null; }
-        var pr = state.profile || {};
+    var pr = state.profile || {};
     var vprice = 40000;
     try { vprice = Number(await rpc('verified_2m_price')) || 40000; } catch (e) { vprice = 40000; }
     var isVer = !!(pr.verified_until && new Date(pr.verified_until) > new Date());
     var listings = (mine.data || []);
     page('profile', t('nav.profile'),
       '<div class="card"><b>' + esc(pr.full_name) + '</b>' + (isVer ? verifiedBadge() : '') +
-         
       (isVer ? '<p class="good">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
       (strikes ? '<p class="bad">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') + '</div>' +
       '<div class="card spread"><div><b>' + esc(t('l.verified')) + '</b><div class="muted">' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</div></div><button class="btn small" id="buyver">' + esc(money(vprice)) + '</button></div>' +
@@ -62,7 +62,7 @@
       var until = await guard(function () { return rpc('buy_verified_badge'); });
       if (until) { state.profile.verified_until = until; state.cache = {}; toast(t('l.verified')); viewProfile(); }
     });
-        
+
     $$('[data-ml]').forEach(function (c) {
       c.addEventListener('click', async function () {
         try {
@@ -231,4 +231,4 @@
 
   boot();
 // END OF FILE app_views2.js
-                                                                                
+                                                                                  
