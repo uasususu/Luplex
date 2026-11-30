@@ -44,13 +44,14 @@
 
     var detailHeart = (typeof l.liked === 'boolean') ? '<button class="heart ' + (l.liked ? 'on' : '') + '" data-like="' + esc(l.id) + '">' + icon('heart') + '</button>' : '';
     page('explore', l.title,
-            '<div class="imgwrap tall">' + slidesHtml(l.images, true) + detailHeart + '</div>' +
+      '<div class="imgwrap tall">' + slidesHtml(l.images, true) + detailHeart + '</div>' +
       '<div class="spread" style="margin-top:10px"><span class="price">' + esc(money(l.price_cents)) + ' / ' + esc(t('per.' + l.period)) + '</span><span class="muted">' + esc(cityLabel(l.city)) + '</span></div>' +
       '<p class="muted">' + esc(t('l.host')) + ': ' + esc(l.host_name) + (l.host_verified ? verifiedBadge() : '') + '</p>' +
       (postedDate(l.created_at) ? '<p class="muted dt">' + icon('calendar') + esc(t('l.posted', { d: postedDate(l.created_at) })) + '</p>' : '') +
       '<p class="pre" style="margin:12px 0">' + esc(l.description) + '</p>' + contactHtml + bookHtml +
       (!mine ? '<div class="row" style="margin-top:8px"><button class="btn small ghost" id="rep">' + esc(t('l.report')) + '</button><button class="btn small danger" id="blk">' + esc(t('l.block')) + '</button></div>' : '') +
       '<h2>' + esc(t('l.reviews')) + '</h2>' + revHtml);
+    $$('[data-rr]').forEach(function (b) {
       b.addEventListener('click', function () { doReport('REVIEW', b.getAttribute('data-rr')); });
     });
     var rep = $('#rep');
@@ -291,4 +292,4 @@
     });
   }
 // END OF FILE app_views1.js
-    
+                           
