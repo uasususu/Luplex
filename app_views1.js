@@ -1,5 +1,5 @@
-'use strict';
 
+   'use strict';
   /* ---------- Listing detail ---------- */
   async function viewListing(p) {
     page('explore', '', spinnerHtml(), true);
@@ -50,7 +50,7 @@
       (postedDate(l.created_at) ? '<p class="muted dt">' + icon('calendar') + esc(t('l.posted', { d: postedDate(l.created_at) })) + '</p>' : '') +
       '<p class="pre" style="margin:12px 0">' + esc(l.description) + '</p>' + contactHtml + bookHtml +
       (!mine ? '<div class="row" style="margin-top:8px"><button class="btn small ghost" id="rep">' + esc(t('l.report')) + '</button><button class="btn small danger" id="blk">' + esc(t('l.block')) + '</button></div>' : '') +
-      '<h2>' + esc(t('l.reviews')) + '</h2>' + revHtml);
+      '<h2>' + esc(t('l.reviews')) + '</h2>' + revHtml, true);
     $$('[data-rr]').forEach(function (b) {
       b.addEventListener('click', function () { doReport('REVIEW', b.getAttribute('data-rr')); });
     });
@@ -291,5 +291,4 @@
       }
     });
   }
-// END OF FILE app_views1.js
-                           
+// END OF FILE app_views
