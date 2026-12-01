@@ -38,6 +38,12 @@
       '.lrow .lr{flex:0 0 auto;font-size:13px;font-weight:600}',
       '.lrow .badge{flex:0 0 auto;font-size:10px;padding:2px 7px;white-space:nowrap}',
       '.lth{flex:0 0 34px;width:34px;height:34px;border-radius:8px;object-fit:cover;background:rgba(128,128,128,.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}',
+      '.wm{font-size:11px;opacity:.55;text-align:center;font-style:italic;margin:8px 0 0}',
+      '.card.expired,.bk.exp .bkmore{border-color:#dc2626 !important}',
+      '.badge.exp{border-color:#dc2626 !important;color:#dc2626 !important}',
+      '.lth.xx{background:rgba(239,68,68,.15);color:#dc2626;font-size:18px}',
+      '.bkmore.expired{position:relative;overflow:hidden}',
+      '.wmx{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;font-size:20px;font-weight:700;color:#dc2626;opacity:.2;transform:rotate(-8deg);pointer-events:none}',
       '.bk .bkmore{display:none;margin:-2px 0 8px}',
       '.bk.open .bkmore{display:block}'
     ].join('');
@@ -333,7 +339,7 @@
       };
       $('#bunits').addEventListener('change', refreshQuote);
       $('#bstart').addEventListener('change', refreshQuote);
-            refreshQuote();
+      refreshQuote();
       bgo.addEventListener('click', async function () {
         bgo.disabled = true;
         var id = await guard(function () {
@@ -353,6 +359,7 @@
 
   /* ---------- Create listing ---------- */
   function viewCreate() {
+    ensureChartStyles();
     var cityOptions = CITIES.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(lang === 'ar' ? c[1] : c[0]) + '</option>'; }).join('');
     page('explore', t('explore.list'),
       '<div class="card"><div id="feeinfo" class="muted" style="margin-bottom:6px"></div><label>' + esc(t('c.title')) + '</label><input id="ctitle" maxlength="80">' +
@@ -361,7 +368,8 @@
       '<label>' + esc(t('c.period')) + '</label><select id="cper"><option value="NIGHT">' + esc(t('tab.NIGHT')) + '</option><option value="MONTH">' + esc(t('tab.MONTH')) + '</option><option value="YEAR">' + esc(t('tab.YEAR')) + '</option></select>' +
       '<label>' + esc(t('c.price')) + '</label><input id="cprice" type="number" min="1" step="0.01" inputmode="decimal">' +
       '<label>' + esc(t('c.photos')) + '</label><input id="cphotos" type="file" accept="image/*" multiple><div class="thumbs" id="thumbs"></div>' +
-      '<div class="sp"></div><button class="btn" id="cpub" style="width:100%">' + esc(t('c.publish')) + '</button><p class="muted" id="cstat"></p></div>', true);
+      '<div class="sp"></div><button class="btn" id="cpub" style="width:100%">' + esc(t('c.publish')) + '</button><p class="muted" id="cstat"></p>' +
+      '<p class="wm">' + esc(tf('c.expiryNote', 'Listings expire 7 days after they are first rented. (Featured listings stay up for as long as they are featured.)', 'تنتهي صلاحية الإعلان بعد 7 أيام من أول إيجار له. (تبقى الإعلانات المميزة ما دامت مميزة.)')) + '</p></div>', true);
 
     var createFee = 0;
     rpc('my_listing_fee').then(function (cents) {
@@ -428,20 +436,30 @@
     if (rows.some(function (b) { return !state.cache[b.listing_id]; })) {
       try { await fetchListings({ city: '', period: '', min: null, max: null }); } catch (e) { /* thumbnails are optional */ }
     }
+    var expired = {};
+    var hostIds = [];
+    rows.forEach(function (b) { if (b.my_role !== 'RENTER' && hostIds.indexOf(b.listing_id) < 0) { hostIds.push(b.listing_id); } });
+    if (hostIds.length) {
+      try {
+        var lr = await state.sb.from('listings').select('id,status,first_rented_at').in('id', hostIds);
+        (lr.data || []).forEach(function (l) { if (l.status === 'REMOVED' && l.first_rented_at) { expired[l.id] = true; } });
+      } catch (e) { /* expiry styling is optional */ }
+    }
     var html = rows.length ? rows.map(function (b) {
       var isRenter = b.my_role === 'RENTER';
       var held = b.status === 'ESCROW_HELD';
+      var exp = !isRenter && !!expired[b.listing_id];
       var actions = '';
       if (isRenter && held) { actions += '<button class="btn small" data-a="confirm" data-id="' + esc(b.id) + '">' + esc(t('b.confirm')) + '</button>'; }
       if (held) { actions += '<button class="btn small warn" data-a="dispute" data-id="' + esc(b.id) + '">' + esc(t('b.dispute')) + '</button>'; }
       actions += '<button class="btn small ghost" data-a="chat" data-id="' + esc(b.id) + '">' + esc(t('b.chat')) + '</button>';
       if (isRenter) { actions += '<button class="btn small ghost" data-a="review" data-id="' + esc(b.id) + '">' + esc(t('b.review')) + '</button>'; }
-      if (!isRenter && (b.status === 'COMPLETED' || b.status === 'RESOLVED')) { actions += '<button class="btn small ghost" data-a="relist" data-lid="' + esc(b.listing_id) + '">' + esc(t('b.relist')) + '</button>'; }
-      return '<div class="bk"><div class="card lrow click" data-tog="1">' + listingThumb(b.listing_id, b.listing_title) +
+      if (!isRenter && !exp && (b.status === 'COMPLETED' || b.status === 'RESOLVED')) { actions += '<button class="btn small ghost" data-a="relist" data-lid="' + esc(b.listing_id) + '">' + esc(t('b.relist')) + '</button>'; }
+      return '<div class="bk' + (exp ? ' exp' : '') + '"><div class="card lrow click' + (exp ? ' expired' : '') + '" data-tog="1">' + (exp ? '<span class="lth xx">✕</span>' : listingThumb(b.listing_id, b.listing_title)) +
         '<div class="lm"><span class="lt">' + esc(b.listing_title) + '</span><span class="ld">' + esc(shortDate(b.starts_on)) + '</span></div>' +
-        '<span class="badge ' + (held ? '' : 'off') + '">' + esc(t('b.status.' + b.status)) + '</span>' +
+        '<span class="badge ' + (exp ? 'exp' : (held ? '' : 'off')) + '">' + esc(exp ? tf('b.expired', 'Expired', 'منتهي') : t('b.status.' + b.status)) + '</span>' +
         '<b class="lr">' + esc(money(b.total_cents)) + '</b></div>' +
-        '<div class="card bkmore">' +
+        '<div class="card bkmore' + (exp ? ' expired' : '') + '">' + (exp ? '<div class="wmx">' + esc(tf('b.expiredNote', 'Your listing has expired. Please make a new one.', 'انتهت صلاحية إعلانك. يرجى إنشاء إعلان جديد.')) + '</div>' : '') +
         '<div class="muted">' + esc(t('b.role.' + b.my_role)) + ' · ' + esc(b.other_party_name) + '</div>' +
         '<div class="muted">' + esc(t('b.dates', { a: fmtDate(b.starts_on), b: fmtDate(b.ends_on) })) + ' · ' + esc(b.units + ' ' + t('per.' + b.period)) + '</div>' +
         '<div class="spread"><span>' + esc(t('l.total')) + ': <b>' + esc(money(b.total_cents)) + '</b></span><span class="muted">' + esc(t('l.escrow')) + ': ' + esc(money(b.escrow_cents)) + '</span></div>' +
