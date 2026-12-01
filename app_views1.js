@@ -42,8 +42,8 @@
       '.card.expired,.bk.exp .bkmore{border-color:#dc2626 !important}',
       '.badge.exp{border-color:#dc2626 !important;color:#dc2626 !important}',
       '.lth.xx{background:rgba(239,68,68,.15);color:#dc2626;font-size:18px}',
-      '.bkmore.expired{position:relative;overflow:hidden}',
-      '.wmx{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;font-size:20px;font-weight:700;color:#dc2626;opacity:.2;transform:rotate(-8deg);pointer-events:none}',
+     '.bkmore.expired{position:static;overflow:visible}',
+      '.wmx{font-size:11px;opacity:.55;text-align:center;font-style:italic;margin:8px 0 0;color:inherit;transform:none;position:static}',
       '.bk .bkmore{display:none;margin:-2px 0 8px}',
       '.bk.open .bkmore{display:block}'
     ].join('');
