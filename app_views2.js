@@ -37,12 +37,16 @@
     var pr = state.profile || {};
     var vprice = 40000;
     try { vprice = Number(await rpc('verified_2m_price')) || 40000; } catch (e) { vprice = 40000; }
+    var walletBal = 0, tcOn = true;
+    try { walletBal = Number(await rpc('get_wallet')) || 0; } catch (e) { walletBal = 0; }
+    try { tcOn = (await rpc('test_credits_enabled')) !== false; } catch (e) { tcOn = true; }
     var isVer = !!(pr.verified_until && new Date(pr.verified_until) > new Date());
     var listings = (mine.data || []);
     page('profile', t('nav.profile'),
       '<div class="card"><b>' + esc(pr.full_name) + '</b>' + (isVer ? verifiedBadge() : '') +
       (isVer ? '<p class="good">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
       (strikes ? '<p class="bad">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') + '</div>' +
+      '<div class="card"><div class="muted">' + esc(t('w.balance')) + '</div><h2 style="margin:4px 0">' + esc(money(walletBal)) + '</h2><p class="muted">' + esc(t('w.beta')) + '</p>' + (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
       '<div class="card spread"><div><b>' + esc(t('l.verified')) + '</b><div class="muted">' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</div></div><button class="btn small" id="buyver">' + esc(money(vprice)) + '</button></div>' +
       '<div class="card spread"><span>' + esc(t('p.language')) + '</span><button class="btn small ghost" id="lang">' + (lang === 'ar' ? 'English' : 'العربية') + '</button></div>' +
       '<div class="card spread"><span>' + esc(t('p.theme')) + '</span>' + themeButtonHtml('themeBtn') + '</div>' +
@@ -57,6 +61,17 @@
       '<button class="btn ghost" id="out" style="width:100%">' + esc(t('p.logout')) + '</button>');
     $('#lang').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewProfile(); });
     $('#themeBtn').addEventListener('click', function () { toggleTheme(); viewProfile(); });
+    var af = $('#addf');
+    if (af) {
+      af.addEventListener('click', async function () {
+        var v = window.prompt(t('w.addPrompt'));
+        if (v === null) { return; }
+        var cents = Math.round(parseFloat(v) * 100);
+        if (!(cents > 0)) { toast(t('err.INVALID_AMOUNT')); return; }
+        var ok = await guard(function () { return rpc('add_funds', { p_amount_cents: cents }); });
+        if (ok !== null) { viewProfile(); }
+      });
+    }
     $('#buyver').addEventListener('click', async function () {
       if (!window.confirm(t('l.verified') + ' — ' + money(vprice) + '?')) { return; }
       var until = await guard(function () { return rpc('buy_verified_badge'); });
@@ -100,7 +115,8 @@
     });
   }
 
-  /* ---------- Admin ---------- */
+// ---- END OF PART 1 of 2 (paste part 2 right below this line) ----
+                                  /* ---------- Admin ---------- */
   async function viewAdmin(p) {
     var tab = p.tab || 'disputes';
     var tabs = [['disputes', 'a.disputes'], ['reports', 'a.reports'], ['deletions', 'a.deletions'], ['tools', 'a.tools']];
@@ -189,11 +205,13 @@
     clearInterval(state.timer);
     if (!state.user) { viewAuth('login'); return; }
     var v = state.view;
+    if (Date.now() - (state.pendingAt || 0) > 15000) { refreshRequestBadge(); }
     if (v.name === 'listing') { viewListing(v.params); }
     else if (v.name === 'create') { viewCreate(); }
     else if (v.name === 'bookings') { viewBookings(); }
     else if (v.name === 'chat') { viewChat(v.params); }
     else if (v.name === 'review') { viewReview(v.params); }
+    else if (v.name === 'requests') { viewRequests(); }
     else if (v.name === 'wallet') { viewWallet(); }
     else if (v.name === 'profile') { viewProfile(); }
     else if (v.name === 'admin') { viewAdmin(v.params); }
@@ -231,4 +249,3 @@
 
   boot();
 // END OF FILE app_views2.js
-                                                                                  
