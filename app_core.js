@@ -137,10 +137,33 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { run(); } });
   }
 
+  var INBOX_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>';
+
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = 'nav button[data-nav]{position:relative}.navbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#dc2626;color:#ffffff;font-size:10px;font-style:normal;font-weight:700;line-height:16px;text-align:center}';
+    document.head.appendChild(st);
+  })();
+
+  function setRequestBadge(n) {
+    state.pendingReq = n;
+    var btn = $('[data-nav="requests"]');
+    if (!btn) { return; }
+    var old = btn.querySelector('.navbadge');
+    if (old) { old.parentNode.removeChild(old); }
+    if (n > 0) { btn.insertAdjacentHTML('beforeend', '<i class="navbadge">' + n + '</i>'); }
+  }
+
+  async function refreshRequestBadge() {
+    state.pendingAt = Date.now();
+    try { setRequestBadge(Number(await rpc('pending_request_count')) || 0); } catch (e) { /* the badge is optional */ }
+  }
+
   function navHtml(active) {
-    var items = [['explore', 'nav.explore', 'pin'], ['bookings', 'nav.bookings', 'calendar'], ['wallet', 'nav.wallet', 'wallet'], ['profile', 'nav.profile', 'user']];
+    var items = [['explore', 'nav.explore', 'pin'], ['bookings', 'nav.bookings', 'calendar'], ['requests', 'nav.requests', 'inbox'], ['profile', 'nav.profile', 'user']];
     return '<nav>' + items.map(function (it) {
-      return '<button data-nav="' + it[0] + '" class="' + (active === it[0] ? 'on' : '') + '">' + icon(it[2]) + '<span>' + esc(t(it[1])) + '</span></button>';
+      return '<button data-nav="' + it[0] + '" class="' + (active === it[0] ? 'on' : '') + '">' + (it[2] === 'inbox' ? INBOX_SVG : icon(it[2])) + '<span>' + esc(t(it[1])) + '</span>' +
+        (it[0] === 'requests' && state.pendingReq > 0 ? '<i class="navbadge">' + state.pendingReq + '</i>' : '') + '</button>';
     }).join('') + '</nav>';
   }
 
@@ -149,7 +172,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '<div class="top"><div class="row">' +
       (showBack ? '<button class="btn small ghost" id="backBtn">←</button>' : '') +
       '<h1>' + esc(title) + '</h1></div></div>' +
-      ((!showBack && state.user && (active === 'bookings' || active === 'wallet' || active === 'profile')) ? globalSearchHtml() : '') +
+      ((!showBack && state.user && (active === 'bookings' || active === 'requests' || active === 'profile')) ? globalSearchHtml() : '') +
       body + (state.user ? navHtml(active) : '');
     bindGlobalSearch();
     $$('[data-nav]').forEach(function (b) {
@@ -203,7 +226,8 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     return x === '' ? 0 : x.split(/\s+/).length;
   }
 
-  /* ---------- Auth ---------- */
+// ---- END OF PART 1 of 2 (paste part 2 right below this line) ----
+        /* ---------- Auth ---------- */
   function viewAuth(mode) {
     var signup = mode === 'signup';
     app.innerHTML =
@@ -390,4 +414,5 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     }
   }
 // END OF FILE app_core.js
-                   
+
+      
