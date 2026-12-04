@@ -702,7 +702,10 @@
     var html = '';
     if (waiting.length) { html += '<h2>' + esc(t('rq.waiting')) + '</h2>' + waiting.map(function (b) { return rowHtml(b, true); }).join(''); }
     html += '<h2>' + esc(t('rq.mine')) + '</h2>' + (rest.length ? rest.map(function (b) { return rowHtml(b, false); }).join('') : '<p class="muted">' + esc(t('rq.none')) + '</p>');
-    page('requests', t('nav.requests'), html);
+        page('requests', t('nav.requests'), '<div class="card chartcard" id="qchart"></div>' + html);
+    mountChart('qchart', tf('rq.chart', 'Requests Over Time', 'الطلبات عبر الزمن'), bookingsView(all),
+      function (v) { return v + ' ' + tf('rq.unit', 'requests', 'طلبات'); },
+      function (v) { return String(Math.round(v * 10) / 10); }, true);
     $$('[data-tog]').forEach(function (r) {
       r.addEventListener('click', function () { r.parentNode.classList.toggle('open'); });
     });
