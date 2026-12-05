@@ -144,26 +144,12 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     st.textContent = [
       'nav button[data-nav]{position:relative}',
       '.navbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#dc2626;color:#ffffff;font-size:10px;font-style:normal;font-weight:700;line-height:16px;text-align:center}',
-      'nav button[data-nav]{',
-      '  transition:all .25s ease;',
-      '  border-radius:999px;',
-      '  padding:10px 12px;',
-      '  background:transparent;',
-      '}',
-      'nav button[data-nav].on{',
-      '  background:#FFE9D9 !important;',
-      '  border-radius:999px !important;',
-      '  padding:12px 18px !important;',
-      '  color:#FF6B35 !important;',
-      '  box-shadow:0 4px 12px rgba(255,107,53,.18);',
-      '  transform:scale(1.05);',
-      '}',
-      'nav button[data-nav].on svg{width:26px !important;height:26px !important;}',
-      'nav button[data-nav]:active{transform:scale(0.92);}'
+      'nav button[data-nav]{border-radius:999px;transition:background .2s ease,transform .1s ease}',
+      'nav button[data-nav].on{background:rgba(255,107,53,.16);box-shadow:0 4px 12px rgba(255,107,53,.18)}',
+      'nav button[data-nav]:active{transform:scale(0.94)}'
     ].join('');
     document.head.appendChild(st);
   })();
-
   function setRequestBadge(n) {
     state.pendingReq = n;
     var btn = $('[data-nav="requests"]');
