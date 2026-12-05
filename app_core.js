@@ -139,9 +139,28 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
 
   var INBOX_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>';
 
-  (function () {
+(function () {
     var st = document.createElement('style');
-    st.textContent = 'nav button[data-nav]{position:relative}.navbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#dc2626;color:#ffffff;font-size:10px;font-style:normal;font-weight:700;line-height:16px;text-align:center}';
+    st.textContent = [
+      'nav button[data-nav]{position:relative}',
+      '.navbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#dc2626;color:#ffffff;font-size:10px;font-style:normal;font-weight:700;line-height:16px;text-align:center}',
+      'nav button[data-nav]{',
+      '  transition:all .25s ease;',
+      '  border-radius:999px;',
+      '  padding:10px 12px;',
+      '  background:transparent;',
+      '}',
+      'nav button[data-nav].on{',
+      '  background:#FFE9D9 !important;',
+      '  border-radius:999px !important;',
+      '  padding:12px 18px !important;',
+      '  color:#FF6B35 !important;',
+      '  box-shadow:0 4px 12px rgba(255,107,53,.18);',
+      '  transform:scale(1.05);',
+      '}',
+      'nav button[data-nav].on svg{width:26px !important;height:26px !important;}',
+      'nav button[data-nav]:active{transform:scale(0.92);}'
+    ].join('');
     document.head.appendChild(st);
   })();
 
