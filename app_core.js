@@ -238,12 +238,19 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '<label>' + esc(t('auth.email')) + '</label><input id="email" type="email" autocomplete="email">' +
       (signup ? '<label>' + esc(t('auth.phone')) + '</label><input id="phone" type="tel" autocomplete="tel" placeholder="+20…">' : '') +
       '<label>' + esc(t('auth.password')) + '</label><input id="pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '">' +
+            (signup ? legalAgreeHtml() : '') +
       '<div class="sp"></div><button class="btn" id="go" style="width:100%">' + esc(signup ? t('auth.signup') : t('auth.login')) + '</button>' +
       '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button>' +
             (cfg.GOOGLE_LOGIN === true ? '<div class="sp"></div><button class="btn" id="gbtn" style="width:100%;background:#ffffff;color:#1f1f1f;border:1px solid #747775;gap:12px"><svg style="width:20px;height:20px;flex:0 0 auto" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5z"/></svg><span>' + esc(t('auth.google')) + '</span></button>' : '') + '</div>';
     $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewAuth(mode); });
     $('#themeA').addEventListener('click', function () { toggleTheme(); viewAuth(mode); });
     $('#swap').addEventListener('click', function () { viewAuth(signup ? 'login' : 'signup'); });
+        if (signup) {
+      var agree = $('#agree');
+      var syncAgree = function () { $('#go').disabled = !agree.checked; var g = $('#gbtn'); if (g) { g.disabled = !agree.checked; } };
+      agree.addEventListener('change', syncAgree);
+      syncAgree();
+        }
     var gb = $('#gbtn');
     if (gb) {
       gb.addEventListener('click', async function () {
