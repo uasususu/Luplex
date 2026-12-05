@@ -795,7 +795,7 @@
   ensureLegalStyles();
 
   function legalLink(file, key) {
-    return '<a href="' + file + '" target="_blank" rel="noopener">' + esc(t(key)) + '</a>';
+        return '<a href="' + (lang === 'ar' ? file.replace('.html', '-ar.html') : file) + '" target="_blank" rel="noopener">' + esc(t(key)) + '</a>';
   }
 
   function legalAgreeHtml() {
