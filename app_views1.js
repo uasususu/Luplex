@@ -352,7 +352,7 @@
     } else if (l.status === 'AVAILABLE') {
       var maxUnits = { NIGHT: 365, MONTH: 36, YEAR: 10 }[l.period];
       bookHtml = '<div class="card"><h3>' + esc(t('l.book')) + '</h3>' +
-        '<label>' + esc(t('l.start')) + '</label><input type="date" id="bstart" min="' + cairoToday() + '" value="' + cairoToday() + '">' +
+        '<label>' + esc(t('l.start')) + '</label><input type="date" id="bstart" min="'  dir="ltr" lang="en" + cairoToday() + '" value="' + cairoToday() + '">' + 
         '<label>' + esc(t('l.units')) + ' (' + esc(t('per.' + l.period)) + ', 1-' + maxUnits + ')</label><input type="number" id="bunits" min="1" max="' + maxUnits + '" value="1">' +
         '<div id="quote" class="muted" style="margin-top:10px"></div>' +
         '<p class="muted" style="margin-top:8px">' + esc(t('l.noPayNote')) + '</p>' +
