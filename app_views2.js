@@ -48,6 +48,7 @@
       (strikes ? '<p class="bad">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') + '</div>' +
       '<div class="card"><div class="muted">' + esc(t('w.balance')) + '</div><h2 style="margin:4px 0">' + esc(money(walletBal)) + '</h2><p class="muted">' + esc(t('w.beta')) + '</p>' + (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
       '<div class="card spread"><div><b>' + esc(t('l.verified')) + '</b><div class="muted">' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</div></div><button class="btn small" id="buyver">' + esc(money(vprice)) + '</button></div>' +
+                                         legalLinksHtml() +
       '<div class="card spread"><span>' + esc(t('p.language')) + '</span><button class="btn small ghost" id="lang">' + (lang === 'ar' ? 'English' : 'العربية') + '</button></div>' +
       '<div class="card spread"><span>' + esc(t('p.theme')) + '</span>' + themeButtonHtml('themeBtn') + '</div>' +
       '<h2>' + esc(t('p.myListings')) + '</h2>' + (listings.length ? listings.map(function (l) {
