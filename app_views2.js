@@ -48,7 +48,7 @@
       (strikes ? '<p class="bad">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') + '</div>' +
       '<div class="card"><div class="muted">' + esc(t('w.balance')) + '</div><h2 style="margin:4px 0">' + esc(money(walletBal)) + '</h2><p class="muted">' + esc(t('w.beta')) + '</p>' + (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
       '<div class="card spread"><div><b>' + esc(t('l.verified')) + '</b><div class="muted">' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</div></div><button class="btn small" id="buyver">' + esc(money(vprice)) + '</button></div>' +
-                                         legalLinksHtml() +
+      legalLinksHtml() +
       '<div class="card spread"><span>' + esc(t('p.language')) + '</span><button class="btn small ghost" id="lang">' + (lang === 'ar' ? 'English' : 'العربية') + '</button></div>' +
       '<div class="card spread"><span>' + esc(t('p.theme')) + '</span>' + themeButtonHtml('themeBtn') + '</div>' +
       '<h2>' + esc(t('p.myListings')) + '</h2>' + (listings.length ? listings.map(function (l) {
@@ -117,7 +117,7 @@
   }
 
 // ---- END OF PART 1 of 2 (paste part 2 right below this line) ----
-                                  /* ---------- Admin ---------- */
+  /* ---------- Admin ---------- */
   async function viewAdmin(p) {
     var tab = p.tab || 'disputes';
     var tabs = [['disputes', 'a.disputes'], ['reports', 'a.reports'], ['deletions', 'a.deletions'], ['tools', 'a.tools']];
@@ -206,13 +206,14 @@
     clearInterval(state.timer);
     if (!state.user) { viewAuth('login'); return; }
     var v = state.view;
-    if (Date.now() - (state.pendingAt || 0) > 15000) { refreshRequestBadge(); }
+    if (Date.now() - (state.pendingAt || 0) > 15000) { refreshRequestBadge(); refreshActivityDot(); }
     if (v.name === 'listing') { viewListing(v.params); }
     else if (v.name === 'create') { viewCreate(); }
     else if (v.name === 'bookings') { viewBookings(); }
     else if (v.name === 'chat') { viewChat(v.params); }
     else if (v.name === 'review') { viewReview(v.params); }
     else if (v.name === 'requests') { viewRequests(); }
+    else if (v.name === 'activity') { viewActivity(); }
     else if (v.name === 'wallet') { viewWallet(); }
     else if (v.name === 'profile') { viewProfile(); }
     else if (v.name === 'admin') { viewAdmin(v.params); }
