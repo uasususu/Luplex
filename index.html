@@ -142,6 +142,14 @@ nav button[data-nav].on{background:var(--accent2-soft)!important;box-shadow:none
 .chat-empty svg [fill="#236b6a"]{fill:#8f4a2e}
 .chat-empty svg [fill="#1a8a8b"]{fill:#b34a22}
 .chat-empty svg [stroke="#f18e4d"]{stroke:#d4a24b}
+  /* no blue tap flash, no double-tap zoom delay, no visible scrollbars on the chip rows */
+*{-webkit-tap-highlight-color:transparent}
+html,body,a,button,input,select,textarea,label,.card,.chip,nav,.btn{touch-action:manipulation}
+button,.btn,.chip,nav,.card.click,.heart,.topbtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chips,.gallery,.slides,html{scrollbar-width:none;-ms-overflow-style:none}
+.chips::-webkit-scrollbar,.gallery::-webkit-scrollbar,.slides::-webkit-scrollbar,html::-webkit-scrollbar{display:none}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 </style>
 </head>
 <body>
