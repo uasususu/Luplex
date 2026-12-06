@@ -220,7 +220,7 @@
   }
 
   /* Stock-style chart: pills on top, line + filled area, grid, touch/hover readout. */
-// ---- END OF PART 1 of 5 (paste part 2 right below this line) ----
+// ---- END OF PART 1 of 6 (paste part 2 right below this line) ----
       function mountChart(id, title, getView, fmt, axisFmt, zeroBase) {
     ensureChartStyles();
     var box = document.getElementById(id);
@@ -301,8 +301,8 @@
 
   var CHAT_CLOSED_ART = '<svg viewBox="130 240 1470 1260" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><path d="M882 276C870 277 857 277 844 279C831 280 819 282 806 283C794 285 781 287 768 289C756 291 743 293 731 295C718 297 705 298 693 300C680 302 667 303 655 304C642 306 629 307 617 309C604 310 591 310 578 311C566 313 553 314 540 315C528 316 515 317 502 318C490 320 477 322 464 324C452 326 439 327 427 329C414 331 401 334 389 337C377 340 365 345 353 349C341 353 328 356 317 361C305 366 294 373 283 380C272 386 261 392 251 400C240 407 231 416 222 425C213 434 206 445 198 455C191 465 183 476 178 487C172 498 169 511 166 523C162 536 158 548 157 560C155 573 156 586 156 598C156 611 157 624 159 637C161 649 164 662 168 674C172 686 177 698 184 709C190 719 198 730 207 739C216 747 227 755 238 761C249 767 261 770 273 776C285 781 295 788 307 793C319 799 331 802 343 807C355 811 372 813 378 821C384 829 385 845 379 854C374 862 357 865 345 871C334 877 322 882 312 890C302 897 291 906 284 916C278 927 273 939 271 951C269 963 272 977 272 989C273 1002 274 1015 275 1027C276 1040 276 1053 278 1066C279 1078 281 1091 284 1103C286 1116 287 1129 290 1141C293 1153 298 1165 303 1177C307 1189 311 1201 317 1213C323 1224 330 1234 338 1245C345 1255 353 1265 361 1275C370 1284 379 1293 388 1302C398 1310 408 1318 419 1325C429 1333 439 1341 450 1347C461 1353 473 1358 484 1364C496 1369 506 1376 518 1381C530 1386 542 1389 554 1394C566 1398 578 1404 590 1408C602 1413 614 1415 626 1419C638 1423 650 1427 663 1431C675 1434 687 1438 700 1441C712 1444 725 1446 737 1448C749 1451 762 1455 774 1457C787 1459 799 1460 812 1462C825 1464 837 1466 850 1467C863 1468 876 1468 888 1468C901 1468 914 1468 927 1467C939 1466 952 1464 964 1462C977 1460 989 1456 1002 1453C1014 1449 1026 1446 1038 1441C1050 1436 1060 1429 1071 1423C1083 1417 1094 1412 1105 1404C1115 1397 1124 1387 1133 1379C1143 1370 1153 1362 1161 1353C1170 1343 1177 1333 1184 1322C1192 1312 1199 1301 1206 1291C1212 1280 1219 1269 1225 1258C1231 1246 1236 1235 1242 1224C1248 1212 1253 1201 1259 1189C1265 1178 1272 1167 1278 1156C1285 1146 1291 1134 1299 1124C1306 1114 1316 1106 1325 1096C1334 1087 1342 1077 1351 1069C1361 1060 1372 1054 1382 1045C1391 1037 1400 1028 1410 1020C1420 1012 1431 1005 1441 997C1450 989 1460 980 1467 970C1475 960 1486 948 1486 937C1487 926 1479 913 1472 903C1464 893 1452 887 1442 879C1432 871 1417 864 1413 855C1408 845 1408 829 1414 820C1420 812 1437 808 1448 803C1459 797 1471 792 1482 786C1494 780 1505 774 1516 767C1526 760 1536 751 1544 742C1553 732 1563 722 1566 711C1569 700 1566 686 1564 674C1561 662 1556 649 1550 638C1544 627 1536 617 1528 607C1520 597 1511 587 1503 578C1494 569 1486 559 1476 550C1467 542 1456 535 1445 528C1435 521 1424 513 1412 509C1401 505 1387 504 1375 503C1362 503 1350 507 1337 508C1324 509 1310 512 1299 509C1287 506 1273 502 1268 493C1263 484 1269 467 1268 455C1268 442 1271 428 1266 417C1261 407 1248 399 1239 391C1229 383 1218 376 1207 369C1197 363 1185 358 1173 352C1162 345 1152 337 1141 332C1129 326 1117 322 1105 317C1094 312 1082 306 1071 302C1059 297 1046 295 1034 292C1021 288 1009 285 997 282C984 280 971 279 959 277C946 276 933 275 920 275C908 275 895 275 882 276Z" fill="#1e5e5e" stroke="#c9a24e" stroke-width="7" stroke-dasharray="26 22" stroke-linecap="round"/><path d="M893 317C880 318 868 319 855 320C842 321 830 322 817 324C804 325 792 327 779 329C767 331 754 333 742 335C729 337 716 339 704 340C691 342 679 343 666 345C653 346 641 347 628 348C615 350 603 350 590 352C577 353 565 354 552 355C539 356 527 357 514 359C501 360 489 362 476 364C464 367 451 369 439 372C427 375 414 378 402 383C390 387 378 391 367 396C355 402 344 407 333 414C322 421 312 428 302 436C292 444 283 453 275 463C266 472 259 483 253 494C246 505 241 516 236 528C232 540 229 553 227 565C225 578 225 591 225 603C225 616 226 629 228 641C230 654 233 666 237 678C241 690 246 702 253 712C260 723 270 732 279 740C289 748 300 754 312 760C323 767 335 771 346 776C358 781 370 786 382 790C394 795 411 796 418 803C424 811 428 827 423 835C419 843 401 847 390 853C379 860 367 865 357 873C348 881 338 891 333 902C328 913 329 927 328 939C328 952 330 965 331 977C332 990 333 1003 334 1015C335 1028 336 1041 338 1053C340 1066 342 1078 345 1091C349 1103 352 1115 357 1127C361 1139 367 1150 373 1162C379 1173 386 1183 394 1193C401 1204 410 1213 419 1222C427 1231 437 1240 447 1248C457 1256 467 1263 478 1270C489 1277 500 1283 511 1289C522 1295 534 1300 546 1305C557 1310 569 1315 581 1320C593 1324 605 1328 617 1332C629 1336 641 1340 653 1344C665 1348 678 1351 690 1354C702 1358 714 1361 727 1364C739 1367 752 1370 764 1372C777 1374 789 1377 802 1379C814 1380 827 1382 839 1383C852 1384 865 1385 878 1385C890 1385 903 1385 916 1384C928 1383 941 1381 954 1379C966 1377 978 1374 991 1370C1003 1367 1015 1362 1026 1357C1038 1352 1049 1346 1060 1339C1071 1333 1081 1325 1091 1317C1101 1309 1110 1300 1119 1291C1128 1282 1136 1272 1144 1262C1152 1252 1159 1242 1166 1231C1172 1220 1179 1209 1185 1198C1191 1187 1196 1175 1202 1164C1208 1153 1214 1141 1220 1130C1226 1119 1232 1108 1239 1097C1246 1087 1254 1076 1262 1067C1270 1057 1279 1048 1288 1039C1297 1030 1307 1022 1317 1014C1327 1006 1337 998 1347 990C1356 982 1367 974 1376 966C1386 958 1396 950 1404 940C1411 930 1420 917 1420 906C1419 895 1410 883 1402 873C1394 864 1380 859 1371 850C1363 841 1350 829 1352 820C1353 811 1367 801 1377 794C1387 787 1400 783 1412 777C1423 772 1435 766 1445 759C1456 752 1467 745 1475 735C1483 726 1490 714 1492 702C1494 690 1491 677 1487 665C1483 653 1476 642 1469 631C1462 620 1454 610 1446 601C1438 591 1429 582 1420 573C1411 564 1401 555 1391 548C1381 541 1370 533 1358 529C1347 524 1333 522 1321 522C1308 521 1296 523 1283 524C1270 525 1255 531 1245 527C1235 523 1226 512 1223 502C1220 491 1229 476 1226 464C1224 452 1218 440 1210 431C1202 421 1190 415 1179 408C1169 401 1158 395 1147 389C1136 382 1124 376 1113 370C1102 365 1090 359 1079 354C1067 349 1055 344 1043 340C1031 336 1019 333 1006 330C994 327 982 324 969 322C956 320 944 319 931 318C918 318 906 317 893 317Z" fill="#236b6a"/><path d="M357 265V335M322 300H392" stroke="#d4a24b" stroke-width="7" stroke-linecap="round" fill="none"/><polygon points="835,520 556,1110 1113,1110" fill="#1a8a8b" stroke="#ffffff" stroke-width="9" stroke-linejoin="miter"/><path d="M835 540V738M767 705H902M671 907H998M627 1003H1043M680 1003V1108M989 1003V1108" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="835" cy="850" rx="155" ry="78" fill="#ffffff" stroke="#f18e4d" stroke-width="7"/><circle cx="835" cy="850" r="58" fill="#1a1a1a"/><circle cx="851" cy="834" r="11" fill="#ffffff"/></svg>';
 
-// ---- END OF PART 2 of 5 (paste part 3 right below this line) ----
-     function listingThumb(id, title) {
+// ---- END OF PART 2 of 6 (paste part 3 right below this line) ----
+  function listingThumb(id, title) {
     var l = state.cache[id], img = null;
     if (l && l.images) {
       var im = l.images;
@@ -422,6 +422,7 @@
 
   /* ---------- Create listing ---------- */
   function viewCreate() {
+    if (!hasPhone()) { viewPhone(); return; }
     ensureChartStyles();
     var cityOptions = CITIES.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(lang === 'ar' ? c[1] : c[0]) + '</option>'; }).join('');
     page('explore', t('explore.list'),
@@ -491,8 +492,8 @@
     });
   }
 
-// ---- END OF PART 3 of 5 (paste part 4 right below this line) ----
-  /* ---------- Swipe to dismiss expired bookings (stored on this device only) ---------- */
+// ---- END OF PART 3 of 6 (paste part 4 right below this line) ----
+    /* ---------- Swipe to dismiss expired bookings (stored on this device only) ---------- */
   var memDismissed = [];
   var undoTimer = null;
 
@@ -666,8 +667,8 @@
     });
   }
 
+// ---- END OF PART 4 of 6 (paste part 5 right below this line) ----
   /* ---------- Requests (waiting, declined and expired) ---------- */
-// ---- END OF PART 4 of 5 (paste part 5 right below this line) ----
   async function viewRequests() {
     ensureSwipeStyles();
     page('requests', t('nav.requests'), spinnerHtml());
@@ -795,7 +796,7 @@
   ensureLegalStyles();
 
   function legalLink(file, key) {
-        return '<a href="' + (lang === 'ar' ? file.replace('.html', '-ar.html') : file) + '" target="_blank" rel="noopener">' + esc(t(key)) + '</a>';
+    return '<a href="' + (lang === 'ar' ? file.replace('.html', '-ar.html') : file) + '" target="_blank" rel="noopener">' + esc(t(key)) + '</a>';
   }
 
   function legalAgreeHtml() {
@@ -830,6 +831,241 @@
     var b = e.target.closest ? e.target.closest('[data-go]') : null;
     if (b) { go(b.getAttribute('data-go')); }
   });
+
+  /* ---------- Top bar actions, activity dot, sign-up screen and phone texts ---------- */
+  var NEW2_I18N = {
+    en: {
+      'auth.welcome': 'Welcome to Luplex',
+      'auth.tagline': 'Find and list places to rent across Egypt.',
+      'auth.or': 'or',
+      'phone.title': 'Add your phone number',
+      'phone.text': 'To list a place you need a phone number on your account. Renters see it only after you accept their request.',
+      'phone.label': 'Phone number',
+      'phone.save': 'Save and continue',
+      'phone.saved': 'Phone number saved.',
+      'err.PHONE_REQUIRED': 'Add your phone number to list a place.',
+      'err.INVALID_PHONE': 'Enter a valid phone number with the country code.',
+      'err.PHONE_TAKEN': 'This phone number is already used by another account.',
+      'act.title': 'Activity',
+      'act.none': 'No activity yet',
+      'act.noneText': 'When someone saves your listing, you will see it here.',
+      'act.save1': '1 save',
+      'act.saveN': '{n} saves',
+      'act.new': '{n} new',
+      'top.add': 'List a place',
+      'top.activity': 'Activity'
+    },
+    ar: {
+      'auth.welcome': 'مرحبًا بك في Luplex',
+      'auth.tagline': 'ابحث عن أماكن للإيجار في مصر أو اعرض مكانك.',
+      'auth.or': 'أو',
+      'phone.title': 'أضف رقم هاتفك',
+      'phone.text': 'لعرض مكان تحتاج إلى رقم هاتف في حسابك. لا يراه المستأجرون إلا بعد قبولك لطلبهم.',
+      'phone.label': 'رقم الهاتف',
+      'phone.save': 'حفظ ومتابعة',
+      'phone.saved': 'تم حفظ رقم الهاتف.',
+      'err.PHONE_REQUIRED': 'أضف رقم هاتفك لعرض مكان.',
+      'err.INVALID_PHONE': 'أدخل رقم هاتف صحيحًا مع كود الدولة.',
+      'err.PHONE_TAKEN': 'رقم الهاتف هذا مستخدم في حساب آخر.',
+      'act.title': 'النشاط',
+      'act.none': 'لا يوجد نشاط بعد',
+      'act.noneText': 'عندما يحفظ أحد إعلانك، سيظهر هنا.',
+      'act.save1': 'حفظ واحد',
+      'act.saveN': '{n} حفظ',
+      'act.new': '{n} جديد',
+      'top.add': 'إضافة إعلان',
+      'top.activity': 'النشاط'
+    }
+  };
+
+// ---- END OF PART 5 of 6 (paste part 6 right below this line) ----
+   function addNew2I18n() {
+    if (typeof I18N === 'undefined') { return false; }
+    Object.keys(NEW2_I18N).forEach(function (l) {
+      I18N[l] = I18N[l] || {};
+      Object.keys(NEW2_I18N[l]).forEach(function (k) { I18N[l][k] = NEW2_I18N[l][k]; });
+    });
+    return true;
+  }
+  if (!addNew2I18n()) {
+    window.addEventListener('DOMContentLoaded', addNew2I18n);
+    window.addEventListener('load', addNew2I18n);
+  }
+
+  function ensureAuthStyles() {
+    if (document.getElementById('authStyles')) { return; }
+    var st = document.createElement('style');
+    st.id = 'authStyles';
+    st.textContent = [
+      '.top .row{display:flex;align-items:center;gap:8px;width:100%}',
+      '.top .row h1{flex:1;min-width:0}',
+      '.topactions{display:flex;align-items:center;gap:14px;margin-inline-start:auto}',
+      '.topbtn{position:relative;background:none;border:0;padding:6px;color:inherit;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}',
+      '.topbtn svg{width:27px;height:27px}',
+      '.topbtn:active{opacity:.55}',
+      '.actdot{position:absolute;top:2px;inset-inline-end:2px;width:11px;height:11px;border-radius:50%;background:#FF3040}',
+      '.lrow .li.hot{background:rgba(255,48,64,.14);color:#FF3040}',
+      '.newpill{flex:0 0 auto;background:#FF3040;color:#ffffff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}',
+      '.authwrap{max-width:420px;margin:0 auto;padding:6px 4px 30px}',
+      '.authtop{display:flex;justify-content:flex-end;align-items:center;gap:8px}',
+      '.authhero{display:flex;justify-content:center;margin:4px 0 6px}',
+      '.authhero svg{width:78%;max-width:250px;height:auto}',
+      '.authwrap h1{text-align:center;margin:6px 0 4px}',
+      '.authsub{text-align:center;margin:0 0 18px}',
+      '.author{display:flex;align-items:center;gap:12px;margin:16px 0 4px;font-size:13px;opacity:.7}',
+      '.author:before,.author:after{content:"";flex:1;height:1px;background:rgba(128,128,128,.4)}',
+      '#phone{direction:ltr;text-align:left}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  ensureAuthStyles();
+
+  var LUPLEX_ART = '<svg viewBox="0 0 260 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><ellipse cx="130" cy="190" rx="84" ry="9" fill="#128" opacity=".10"/><circle cx="130" cy="106" r="88" fill="#14b8a6" opacity=".10"/><circle cx="130" cy="106" r="62" fill="#14b8a6" opacity=".12"/><rect x="156" y="52" width="14" height="26" rx="3" fill="#0f766e"/><rect x="76" y="98" width="108" height="76" rx="12" fill="#14b8a6"/><path d="M64 106 L130 52 L196 106" fill="none" stroke="#0f766e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><rect x="114" y="124" width="32" height="50" rx="9" fill="#0f766e"/><circle cx="138" cy="150" r="3" fill="#f18e4d"/><rect x="86" y="113" width="22" height="20" rx="6" fill="#fff" opacity=".93"/><rect x="152" y="113" width="22" height="20" rx="6" fill="#fff" opacity=".93"/><path d="M60 24c-11 0-19 8-19 18 0 13 19 28 19 28s19-15 19-28c0-10-8-18-19-18z" fill="#f18e4d"/><circle cx="60" cy="42" r="7" fill="#fff"/><g transform="translate(206 156) rotate(-35)"><circle cx="0" cy="0" r="13" fill="none" stroke="#f18e4d" stroke-width="7"/><path d="M13 0H46M36 0v11M44 0v8" fill="none" stroke="#f18e4d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M214 40v14M207 47h14" stroke="#d4a24b" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="120" r="4" fill="#d4a24b"/><circle cx="226" cy="100" r="3" fill="#14b8a6" opacity=".7"/></svg>';
+  var PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>';
+  var HEART_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+  var HEART_FILL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 21l-7-7c-1.5-1.45-3-3.2-3-5.5A5.5 5.5 0 0 1 7.5 3c1.76 0 3 .5 4.5 2 1.5-1.5 2.74-2 4.5-2A5.5 5.5 0 0 1 22 8.5c0 2.3-1.5 4.05-3 5.5z"/></svg>';
+  var GOOGLE_BTN_HTML = '<button class="btn" id="gbtn" style="width:100%;background:#ffffff;color:#1f1f1f;border:1px solid #747775;gap:12px"><svg style="width:20px;height:20px;flex:0 0 auto" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5z"/></svg><span>' + '%GOOGLE%' + '</span></button>';
+
+  function topActionsHtml() {
+    return '<div class="topactions">' +
+      '<button class="topbtn" data-go="create" aria-label="' + esc(t('top.add')) + '">' + PLUS_SVG + '</button>' +
+      '<button class="topbtn" data-go="activity" aria-label="' + esc(t('top.activity')) + '">' + HEART_SVG + (state.newSaves > 0 ? '<i class="actdot"></i>' : '') + '</button>' +
+      '</div>';
+  }
+
+  function seenKey() { return 'luplex_activity_seen_' + (state.user ? state.user.id : ''); }
+  function getSeen() { try { return localStorage.getItem(seenKey()) || null; } catch (e) { return null; } }
+  function setSeen(v) { try { localStorage.setItem(seenKey(), v); } catch (e) { /* storage unavailable */ } }
+
+  function setActivityDot(n) {
+    state.newSaves = n;
+    var b = $('[data-go="activity"]');
+    if (!b) { return; }
+    var old = b.querySelector('.actdot');
+    if (old) { old.parentNode.removeChild(old); }
+    if (n > 0) { b.insertAdjacentHTML('beforeend', '<i class="actdot"></i>'); }
+  }
+
+  async function refreshActivityDot() {
+    try {
+      var since = getSeen();
+      if (!since) { since = new Date().toISOString(); setSeen(since); }
+      setActivityDot(Number(await rpc('new_saves_count', { p_since: since })) || 0);
+    } catch (e) { /* the dot is optional */ }
+  }
+
+  function hasPhone() {
+    return !!(state.profile && state.profile.phone && String(state.profile.phone).trim() !== '');
+  }
+
+  /* ---------- New sign-up / log-in screen, phone screen and activity page ---------- */
+  function googleButtonHtml() {
+    return GOOGLE_BTN_HTML.replace('%GOOGLE%', esc(t('auth.google')));
+  }
+
+  function viewAuth(mode) {
+    ensureAuthStyles();
+    var signup = mode === 'signup';
+    var google = cfg.GOOGLE_LOGIN === true;
+    app.innerHTML =
+      '<div class="authwrap">' +
+      '<div class="authtop">' + themeButtonHtml('themeA') + '<button class="btn small ghost" id="langBtn">' + (lang === 'ar' ? 'EN' : 'عربي') + '</button></div>' +
+      '<div class="authhero">' + LUPLEX_ART + '</div>' +
+      '<h1>' + esc(t('auth.welcome')) + '</h1>' +
+      '<p class="muted authsub">' + esc(t('auth.tagline')) + '</p>' +
+      (google ? googleButtonHtml() + '<div class="author">' + esc(t('auth.or')) + '</div>' : '') +
+      (signup ? '<label>' + esc(t('auth.name')) + '</label><input id="name" autocomplete="name">' : '') +
+      '<label>' + esc(t('auth.email')) + '</label><input id="email" type="email" autocomplete="email">' +
+      '<label>' + esc(t('auth.password')) + '</label><input id="pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '">' +
+      (signup ? legalAgreeHtml() : '') +
+      '<div class="sp"></div><button class="btn" id="go" style="width:100%">' + esc(signup ? t('auth.signup') : t('auth.login')) + '</button>' +
+      '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button>' +
+      '</div>';
+    $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewAuth(mode); });
+    $('#themeA').addEventListener('click', function () { toggleTheme(); viewAuth(mode); });
+    $('#swap').addEventListener('click', function () { viewAuth(signup ? 'login' : 'signup'); });
+    if (signup) {
+      var agree = $('#agree');
+      var syncAgree = function () { $('#go').disabled = !agree.checked; var g = $('#gbtn'); if (g) { g.disabled = !agree.checked; } };
+      agree.addEventListener('change', syncAgree);
+      syncAgree();
+    }
+    var gb = $('#gbtn');
+    if (gb) {
+      gb.addEventListener('click', async function () {
+        var g = await state.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
+        if (g.error) { toast(g.error.message); }
+      });
+    }
+    $('#go').addEventListener('click', async function () {
+      var btn = $('#go');
+      var email = $('#email').value.trim().toLowerCase();
+      var pass = $('#pass').value;
+      btn.disabled = true;
+      try {
+        if (signup) {
+          var name = $('#name').value.trim();
+          if (name.length < 2 || name.length > 60 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || pass.length < 6) {
+            toast(t('auth.invalid')); btn.disabled = false; return;
+          }
+          var su = await state.sb.auth.signUp({ email: email, password: pass, options: { data: { full_name: name } } });
+          if (su.error) { toast(su.error.message); btn.disabled = false; return; }
+          if (!su.data.session) { toast(t('auth.checkEmail')); viewAuth('login'); return; }
+        } else {
+          var li = await state.sb.auth.signInWithPassword({ email: email, password: pass });
+          if (li.error) { toast(li.error.message); btn.disabled = false; return; }
+        }
+        await afterLogin();
+      } catch (error) {
+        toast(errMsg(error));
+        btn.disabled = false;
+      }
+    });
+  }
+
+  function viewPhone() {
+    ensureAuthStyles();
+    page('explore', t('phone.title'),
+      '<div class="authwrap"><div class="authhero">' + LUPLEX_ART + '</div>' +
+      '<p class="muted authsub">' + esc(t('phone.text')) + '</p>' +
+      '<label>' + esc(t('phone.label')) + '</label><input id="phone" type="tel" autocomplete="tel" placeholder="+20…">' +
+      '<div class="sp"></div><button class="btn" id="phsave" style="width:100%">' + esc(t('phone.save')) + '</button></div>', true);
+    $('#phsave').addEventListener('click', async function () {
+      var raw = $('#phone').value.replace(/[\s()-]/g, '');
+      if (!/^\+?[0-9]{7,15}$/.test(raw)) { toast(t('err.INVALID_PHONE')); return; }
+      var btn = $('#phsave');
+      btn.disabled = true;
+      var ok = await guard(function () { return rpcVoid('set_my_phone', { p_phone: raw }); });
+      if (ok === null) { btn.disabled = false; return; }
+      state.profile.phone = raw;
+      toast(t('phone.saved'));
+      viewCreate();
+    });
+  }
+
+  async function viewActivity() {
+    ensureChartStyles();
+    ensureAuthStyles();
+    page('activity', t('act.title'), spinnerHtml(), true);
+    var since = getSeen() || new Date().toISOString();
+    var rows = await guard(function () { return rpc('activity_summary', { p_since: since }); });
+    if (rows === null) { return; }
+    setSeen(rows.length && rows[0].as_of ? rows[0].as_of : new Date().toISOString());
+    setActivityDot(0);
+    var html = rows.length ? rows.map(function (r) {
+      var isNew = Number(r.new_saves) > 0;
+      return '<div class="card lrow click" data-act="' + esc(r.listing_id) + '"><span class="li' + (isNew ? ' hot' : '') + '">' + HEART_FILL + '</span>' +
+        '<div class="lm"><span class="lt">' + esc(r.listing_title) + '</span><span class="ld">' + esc(Number(r.total_saves) === 1 ? t('act.save1') : t('act.saveN', { n: r.total_saves })) + '</span></div>' +
+        (isNew ? '<span class="newpill">' + esc(t('act.new', { n: r.new_saves })) + '</span>' : '') + '</div>';
+    }).join('') : '<div class="empty-col">' + HEART_SVG + '<h3>' + esc(t('act.none')) + '</h3><p class="muted">' + esc(t('act.noneText')) + '</p></div>';
+    page('activity', t('act.title'), html, true);
+    $$('[data-act]').forEach(function (c) {
+      c.addEventListener('click', async function () {
+        try { await fetchListings({ city: '', period: '', min: null, max: null }); } catch (e) { toast(errMsg(e)); }
+        go('listing', { id: c.getAttribute('data-act') });
+      });
+    });
+  }
 
   /* ---------- Chat ---------- */
   function viewChat(p) {
@@ -886,4 +1122,4 @@
     });
   }
 // END OF FILE app_views1.js
-            
+                                                                                  
