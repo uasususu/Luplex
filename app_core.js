@@ -139,7 +139,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
 
   var INBOX_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>';
 
-(function () {
+  (function () {
     var st = document.createElement('style');
     st.textContent = [
       'nav button[data-nav]{position:relative}',
@@ -150,6 +150,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     ].join('');
     document.head.appendChild(st);
   })();
+
   function setRequestBadge(n) {
     state.pendingReq = n;
     var btn = $('[data-nav="requests"]');
@@ -176,7 +177,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     app.innerHTML =
       '<div class="top"><div class="row">' +
       (showBack ? '<button class="btn small ghost" id="backBtn">←</button>' : '') +
-      '<h1>' + esc(title) + '</h1></div></div>' +
+      '<h1>' + esc(title) + '</h1>' + (!showBack && state.user ? topActionsHtml() : '') + '</div></div>' +
       ((!showBack && state.user && (active === 'bookings' || active === 'requests' || active === 'profile')) ? globalSearchHtml() : '') +
       body + (state.user ? navHtml(active) : '');
     bindGlobalSearch();
@@ -232,7 +233,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
   }
 
 // ---- END OF PART 1 of 2 (paste part 2 right below this line) ----
-        /* ---------- Auth ---------- */
+    /* ---------- Auth ---------- */
   function viewAuth(mode) {
     var signup = mode === 'signup';
     app.innerHTML =
@@ -243,19 +244,19 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '<label>' + esc(t('auth.email')) + '</label><input id="email" type="email" autocomplete="email">' +
       (signup ? '<label>' + esc(t('auth.phone')) + '</label><input id="phone" type="tel" autocomplete="tel" placeholder="+20…">' : '') +
       '<label>' + esc(t('auth.password')) + '</label><input id="pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '">' +
-            (signup ? legalAgreeHtml() : '') +
+      (signup ? legalAgreeHtml() : '') +
       '<div class="sp"></div><button class="btn" id="go" style="width:100%">' + esc(signup ? t('auth.signup') : t('auth.login')) + '</button>' +
       '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button>' +
             (cfg.GOOGLE_LOGIN === true ? '<div class="sp"></div><button class="btn" id="gbtn" style="width:100%;background:#ffffff;color:#1f1f1f;border:1px solid #747775;gap:12px"><svg style="width:20px;height:20px;flex:0 0 auto" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5z"/></svg><span>' + esc(t('auth.google')) + '</span></button>' : '') + '</div>';
     $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewAuth(mode); });
     $('#themeA').addEventListener('click', function () { toggleTheme(); viewAuth(mode); });
     $('#swap').addEventListener('click', function () { viewAuth(signup ? 'login' : 'signup'); });
-        if (signup) {
+    if (signup) {
       var agree = $('#agree');
       var syncAgree = function () { $('#go').disabled = !agree.checked; var g = $('#gbtn'); if (g) { g.disabled = !agree.checked; } };
       agree.addEventListener('change', syncAgree);
       syncAgree();
-        }
+    }
     var gb = $('#gbtn');
     if (gb) {
       gb.addEventListener('click', async function () {
@@ -347,9 +348,8 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '<div class="searchbar"><input id="q" type="search" placeholder="' + esc(t('explore.search')) + '" value="' + esc(f.search) + '"><button class="btn small" id="qgo">' + esc(t('explore.go')) + '</button></div>' +
       '<div class="chips" id="chips"></div><div class="chips" id="periods"></div><div id="range"></div>' +
       '<div id="list">' + spinnerHtml() + '</div>' +
-      '<button class="fab" id="newl">' + esc(t('explore.list')) + '</button>');
+      '');
 
-    $('#newl').addEventListener('click', function () { go('create'); });
     function runSearch() { f.search = $('#q').value.trim(); viewExplore(); }
     $('#qgo').addEventListener('click', runSearch);
     $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { runSearch(); } });
@@ -427,4 +427,4 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
   }
 // END OF FILE app_core.js
 
-      
+              
