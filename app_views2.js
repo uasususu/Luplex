@@ -27,9 +27,56 @@
   }
 
   /* ---------- Profile ---------- */
+  var pfTab = 'grid';
+
+  function ensureProfileStyles() {
+    if (document.getElementById('profileStyles')) { return; }
+    var st = document.createElement('style');
+    st.id = 'profileStyles';
+    st.textContent = [
+      '.pfhead{display:flex;align-items:center;gap:18px;margin:4px 2px 12px}',
+      '.pfav{flex:0 0 auto;width:88px;height:88px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--accent2),#d4a24b)}',
+      '.pfav span{display:flex;width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);background:var(--card2);align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--text)}',
+      '.pfstats{flex:1;display:flex;justify-content:space-around;text-align:center}',
+      '.pfstats b{display:block;font-size:19px}',
+      '.pfstats span{font-size:12px;color:var(--muted)}',
+      '.pfname{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;margin:0 2px}',
+      '.pfsub{margin:2px 2px 0}',
+      '.pfwallet{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px}',
+      '.pfwallet b{display:block;font-size:20px;margin-top:2px}',
+      '.pfbeta{font-size:11px;color:var(--muted);margin-top:2px}',
+      '.pftabs{display:flex;border-bottom:1px solid var(--border);margin:14px 0 10px}',
+      '.pftab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 4px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:-1px}',
+      '.pftab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+      '.pftab.on{color:var(--text);border-bottom-color:var(--accent2)}',
+      '.pfpane{display:none}',
+      '.pfpane.on{display:block}',
+      '.pfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}',
+      '.pfcell{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:var(--card2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--muted)}',
+      '.pfcell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}',
+      '.pfprice{position:absolute;bottom:5px;inset-inline-start:5px;max-width:calc(100% - 10px);background:rgba(28,26,23,.75);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.pfoff{position:absolute;top:5px;inset-inline-end:5px;background:rgba(28,26,23,.75);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function pfImg(l) {
+    var im = l.images || (state.cache[l.id] && state.cache[l.id].images);
+    if (typeof im === 'string') { try { im = JSON.parse(im); } catch (e) { im = [im]; } }
+    if (Array.isArray(im) && im.length) {
+      var f = im[0];
+      return typeof f === 'string' ? f : ((f && (f.url || f.src)) || null);
+    }
+    return null;
+  }
+
   async function viewProfile() {
+    ensureProfileStyles();
     page('profile', t('nav.profile'), spinnerHtml());
-    var mine = await state.sb.from('listings').select('id,title,city,price_cents,period,status,created_at').eq('host_id', state.user.id).neq('status', 'REMOVED').order('created_at', { ascending: false });
+    var mine = await state.sb.from('listings').select('id,title,city,price_cents,period,status,created_at,images').eq('host_id', state.user.id).neq('status', 'REMOVED').order('created_at', { ascending: false });
+    if (mine.error) {
+      mine = await state.sb.from('listings').select('id,title,city,price_cents,period,status,created_at').eq('host_id', state.user.id).neq('status', 'REMOVED').order('created_at', { ascending: false });
+    }
     var blocked = [];
     try { blocked = await rpc('my_blocked_users'); } catch (e) { blocked = []; }
     var strikes = null;
@@ -42,24 +89,61 @@
     try { tcOn = (await rpc('test_credits_enabled')) !== false; } catch (e) { tcOn = true; }
     var isVer = !!(pr.verified_until && new Date(pr.verified_until) > new Date());
     var listings = (mine.data || []);
+    var availN = listings.filter(function (l) { return l.status === 'AVAILABLE'; }).length;
+    var nm = String(pr.full_name || '');
+    var initial = (Array.from(nm.trim())[0] || '?').toUpperCase();
+
+    var gridHtml = listings.length ? '<div class="pfgrid">' + listings.map(function (l) {
+      var img = pfImg(l);
+      return '<div class="pfcell" data-ml="' + esc(l.id) + '" role="button" aria-label="' + esc(l.title) + '">' +
+        (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : esc(String(l.title || '?').charAt(0).toUpperCase())) +
+        '<span class="pfprice">' + esc(money(l.price_cents)) + '</span>' +
+        (l.status === 'AVAILABLE' ? '' : '<span class="pfoff">' + esc(tf('p.rented', 'Rented', 'مؤجر')) + '</span>') + '</div>';
+    }).join('') + '</div>' : '<div class="empty-col"><h3>' + esc(tf('p.noListings', 'No listings yet', 'لا توجد إعلانات بعد')) + '</h3>' +
+      '<p class="muted">' + esc(t('p.none')) + '</p>' +
+      '<button class="btn small" data-go="create">' + esc(tf('top.add', 'List a place', 'إضافة إعلان')) + '</button></div>';
+
+    var blockedHtml = (blocked && blocked.length) ? blocked.map(function (u) {
+      return '<div class="card spread"><span>' + esc(u.full_name) + '</span><button class="btn small ghost" data-ub="' + esc(u.user_id) + '">' + esc(t('p.unblock')) + '</button></div>';
+    }).join('') : '<p class="muted">' + esc(t('p.none')) + '</p>';
+
+    var gridIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+    var setIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
+
     page('profile', t('nav.profile'),
-      '<div class="card"><b>' + esc(pr.full_name) + '</b>' + (isVer ? verifiedBadge() : '') +
-      (isVer ? '<p class="good">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
-      (strikes ? '<p class="bad">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') + '</div>' +
-      '<div class="card"><div class="muted">' + esc(t('w.balance')) + '</div><h2 style="margin:4px 0">' + esc(money(walletBal)) + '</h2><p class="muted">' + esc(t('w.beta')) + '</p>' + (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
-      '<div class="card spread"><div><b>' + esc(t('l.verified')) + '</b><div class="muted">' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</div></div><button class="btn small" id="buyver">' + esc(money(vprice)) + '</button></div>' +
-      legalLinksHtml() +
+      '<div class="pfhead"><div class="pfav"><span>' + esc(initial) + '</span></div>' +
+      '<div class="pfstats">' +
+      '<div><b>' + listings.length + '</b><span>' + esc(tf('p.listings', 'Listings', 'الإعلانات')) + '</span></div>' +
+      '<div><b>' + availN + '</b><span>' + esc(tf('p.available', 'Available', 'متاح')) + '</span></div>' +
+      '<div><b>' + (listings.length - availN) + '</b><span>' + esc(tf('p.rented', 'Rented', 'مؤجر')) + '</span></div>' +
+      '</div></div>' +
+      '<div class="pfname"><span>' + esc(nm) + '</span>' + (isVer ? verifiedBadge() : '') + '</div>' +
+      (isVer ? '<p class="good pfsub">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
+      (strikes ? '<p class="bad pfsub">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') +
+      '<div class="card pfwallet"><div><div class="muted">' + esc(t('w.balance')) + '</div><b>' + esc(money(walletBal)) + '</b><div class="pfbeta">' + esc(t('w.beta')) + '</div></div>' +
+      (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
+      '<button class="btn ghost" id="buyver" style="width:100%">' + esc(t('l.verified')) + ' · ' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</button>' +
+      '<div class="pftabs">' +
+      '<button class="pftab' + (pfTab === 'grid' ? ' on' : '') + '" data-pftab="grid">' + gridIcon + '<span>' + esc(tf('p.listings', 'Listings', 'الإعلانات')) + '</span></button>' +
+      '<button class="pftab' + (pfTab === 'set' ? ' on' : '') + '" data-pftab="set">' + setIcon + '<span>' + esc(tf('p.settings', 'Settings', 'الإعدادات')) + '</span></button>' +
+      '</div>' +
+      '<div class="pfpane' + (pfTab === 'grid' ? ' on' : '') + '" data-pfpane="grid">' + gridHtml + '</div>' +
+      '<div class="pfpane' + (pfTab === 'set' ? ' on' : '') + '" data-pfpane="set">' +
       '<div class="card spread"><span>' + esc(t('p.language')) + '</span><button class="btn small ghost" id="lang">' + (lang === 'ar' ? 'English' : 'العربية') + '</button></div>' +
       '<div class="card spread"><span>' + esc(t('p.theme')) + '</span>' + themeButtonHtml('themeBtn') + '</div>' +
-      '<h2>' + esc(t('p.myListings')) + '</h2>' + (listings.length ? listings.map(function (l) {
-        return '<div class="card click" data-ml="' + esc(l.id) + '"><div class="spread"><b>' + esc(l.title) + '</b><span class="badge ' + (l.status === 'AVAILABLE' ? '' : 'off') + '">' + esc(l.status) + '</span></div><div class="muted">' + esc(cityLabel(l.city)) + ' · ' + esc(money(l.price_cents)) + ' / ' + esc(t('per.' + l.period)) + (postedDate(l.created_at) ? ' · ' + postedDate(l.created_at) : '') + '</div><div class="row" style="margin-top:8px"><button class="btn small danger" data-del="' + esc(l.id) + '">' + esc(t('l.delete')) + '</button></div></div>';
-      }).join('') : '<p class="muted">' + esc(t('p.none')) + '</p>') +
-      '<h2>' + esc(t('p.blocked')) + '</h2>' + ((blocked && blocked.length) ? blocked.map(function (u) {
-        return '<div class="card spread"><span>' + esc(u.full_name) + '</span><button class="btn small ghost" data-ub="' + esc(u.user_id) + '">' + esc(t('p.unblock')) + '</button></div>';
-      }).join('') : '<p class="muted">' + esc(t('p.none')) + '</p>') +
+      legalLinksHtml() +
+      '<h2>' + esc(t('p.blocked')) + '</h2>' + blockedHtml +
       '<div class="sp"></div>' + (state.isAdmin ? '<button class="btn warn" id="adm" style="width:100%">' + esc(t('p.admin')) + '</button><div class="sp"></div>' : '') +
       '<button class="btn danger" id="del" style="width:100%">' + esc(t('p.delete')) + '</button><div class="sp"></div>' +
-      '<button class="btn ghost" id="out" style="width:100%">' + esc(t('p.logout')) + '</button>');
+      '<button class="btn ghost" id="out" style="width:100%">' + esc(t('p.logout')) + '</button></div>');
+
+    $$('[data-pftab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        pfTab = b.getAttribute('data-pftab');
+        $$('[data-pftab]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        $$('[data-pfpane]').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-pfpane') === pfTab); });
+      });
+    });
     $('#lang').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewProfile(); });
     $('#themeBtn').addEventListener('click', function () { toggleTheme(); viewProfile(); });
     var af = $('#addf');
@@ -88,14 +172,6 @@
         go('listing', { id: c.getAttribute('data-ml') });
       });
     });
-    $$('[data-del]').forEach(function (b) {
-      b.addEventListener('click', async function (e) {
-        e.stopPropagation();
-        if (!window.confirm(t('l.deleteAsk'))) { return; }
-        var ok = await guard(function () { return rpcVoid('delete_my_listing', { p_listing_id: b.getAttribute('data-del') }); });
-        if (ok) { toast(t('l.deleted')); state.cache = {}; viewProfile(); }
-      });
-    });
     $$('[data-ub]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var ok = await guard(function () { return rpcVoid('unblock_user', { p_user_id: b.getAttribute('data-ub') }); });
@@ -116,7 +192,6 @@
     });
   }
 
-// ---- END OF PART 1 of 2 (paste part 2 right below this line) ----
   /* ---------- Admin ---------- */
   async function viewAdmin(p) {
     var tab = p.tab || 'disputes';
@@ -206,48 +281,4 @@
     clearInterval(state.timer);
     if (!state.user) { viewAuth('login'); return; }
     var v = state.view;
-    if (Date.now() - (state.pendingAt || 0) > 15000) { refreshRequestBadge(); refreshActivityDot(); }
-    if (v.name === 'listing') { viewListing(v.params); }
-    else if (v.name === 'create') { viewCreate(); }
-    else if (v.name === 'bookings') { viewBookings(); }
-    else if (v.name === 'chat') { viewChat(v.params); }
-    else if (v.name === 'review') { viewReview(v.params); }
-    else if (v.name === 'requests') { viewRequests(); }
-    else if (v.name === 'activity') { viewActivity(); }
-    else if (v.name === 'wallet') { viewWallet(); }
-    else if (v.name === 'profile') { viewProfile(); }
-    else if (v.name === 'admin') { viewAdmin(v.params); }
-    else { viewExplore(); }
-  }
-
-  /* ---------- Offline overlay ---------- */
-  function syncOffline() { document.getElementById('offline').hidden = navigator.onLine; }
-  window.addEventListener('online', function () { syncOffline(); if (navigator.onLine && state.user) { renderView(); } });
-  window.addEventListener('offline', syncOffline);
-  document.getElementById('offRetry').addEventListener('click', function () {
-    syncOffline();
-    if (navigator.onLine && state.user) { renderView(); }
-  });
-
-  /* ---------- Boot ---------- */
-  async function boot() {
-    applyLang();
-    if (window.MutationObserver) {
-      new MutationObserver(function () { decorate(); }).observe(app, { childList: true, subtree: true });
-    }
-    syncOffline();
-    if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.indexOf('PASTE') === 0 || !cfg.SUPABASE_ANON_KEY || cfg.SUPABASE_ANON_KEY.indexOf('PASTE') === 0) {
-      app.innerHTML = '<div class="card"><h2>' + esc(cfg.APP_NAME || 'Luplex') + '</h2><p>' + esc(t('setup')) + '</p></div>';
-      return;
-    }
-    if (!window.supabase) {
-      app.innerHTML = '<div class="card"><p>' + esc(t('off.msg')) + '</p></div>';
-      return;
-    }
-    state.sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-    var s = await state.sb.auth.getSession();
-    if (s.data && s.data.session) { await afterLogin(); } else { viewAuth('login'); }
-  }
-
-  boot();
-// END OF FILE app_views2.js
+    if (Date.now() - (state.pendingAt || 0) > 15000)
