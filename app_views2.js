@@ -35,7 +35,10 @@
     st.id = 'profileStyles';
     st.textContent = [
       '.pfhead{display:flex;align-items:center;gap:18px;margin:4px 2px 12px}',
-      '.pfav{flex:0 0 auto;width:88px;height:88px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--accent2),#d4a24b)}',
+      '.pfav{position:relative;cursor:pointer;flex:0 0 auto;width:88px;height:88px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--accent2),#d4a24b)}',
+      '.pfav img{display:block;width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);object-fit:cover;background:var(--card2);pointer-events:none}',
+      '.pfcam{position:absolute;bottom:-2px;inset-inline-end:-2px;width:28px;height:28px;border-radius:50%;background:var(--accent2);color:var(--on-accent2);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center}',
+      '.pfcam svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}',
       '.pfav span{display:flex;width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);background:var(--card2);align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--text)}',
       '.pfstats{flex:1;display:flex;justify-content:space-around;text-align:center}',
       '.pfstats b{display:block;font-size:19px}',
@@ -70,7 +73,39 @@
     return null;
   }
 
-      async function viewProfile() {
+  /* Profile photo: centre-crop to a square, max 300px, JPEG at 0.6 quality. Runs on the phone, before anything is uploaded. */
+  var AVATAR_MAX = 300, AVATAR_QUALITY = 0.6;
+  function compressAvatar(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if (!w || !h) { resolve(null); return; }
+        var side = Math.min(w, h);
+        var out = Math.min(AVATAR_MAX, side);
+        var c = document.createElement('canvas');
+        c.width = out; c.height = out;
+        var ctx = c.getContext('2d');
+        if (!ctx) { resolve(null); return; }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, out, out);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, out, out);
+        c.toBlob(function (b) { resolve(b); }, 'image/jpeg', AVATAR_QUALITY);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+
+  function avatarPathFromUrl(u) {
+    var m = String(u || '').match(/\/listing-photos\/([^?]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  async function viewProfile() {
     ensureProfileStyles();
     page('profile', t('nav.profile'), spinnerHtml());
     var mine = await state.sb.from('listings').select('id,title,city,price_cents,period,status,created_at,images').eq('host_id', state.user.id).neq('status', 'REMOVED').order('created_at', { ascending: false });
@@ -92,6 +127,8 @@
     var availN = listings.filter(function (l) { return l.status === 'AVAILABLE'; }).length;
     var nm = String(pr.full_name || '');
     var initial = (Array.from(nm.trim())[0] || '?').toUpperCase();
+    var um = (state.user && state.user.user_metadata) || {};
+    var avatar = um.avatar_url || um.picture || pr.avatar_url || '';
 
     var gridHtml = listings.length ? '<div class="pfgrid">' + listings.map(function (l) {
       var img = pfImg(l);
@@ -111,7 +148,10 @@
     var setIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
 
     page('profile', t('nav.profile'),
-      '<div class="pfhead"><div class="pfav"><span>' + esc(initial) + '</span></div>' +
+      '<div class="pfhead"><div class="pfav" id="pfav" role="button" aria-label="' + esc(tf('p.changePhoto', 'Change profile photo', 'تغيير الصورة الشخصية')) + '">' +
+      (avatar ? '<img alt="" src="' + esc(avatar) + '">' : '<span>' + esc(initial) + '</span>') +
+      '<i class="pfcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></div>' +
+      '<input type="file" id="pfile" accept="image/*" hidden>' +
       '<div class="pfstats">' +
       '<div><b>' + listings.length + '</b><span>' + esc(tf('p.listings', 'Listings', 'الإعلانات')) + '</span></div>' +
       '<div><b>' + availN + '</b><span>' + esc(tf('p.available', 'Available', 'متاح')) + '</span></div>' +
@@ -143,6 +183,40 @@
         $$('[data-pftab]').forEach(function (x) { x.classList.toggle('on', x === b); });
         $$('[data-pfpane]').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-pfpane') === pfTab); });
       });
+    });
+    $('#pfav').addEventListener('click', function () { $('#pfile').click(); });
+    $('#pfile').addEventListener('change', async function () {
+      var inp = $('#pfile');
+      var f = inp.files && inp.files[0];
+      inp.value = '';
+      if (!f) { return; }
+      toast(tf('p.photoUp', 'Uploading photo…', 'جارٍ رفع الصورة…'));
+      try {
+        var blob = await compressAvatar(f);
+        if (!blob) { toast(t('c.badPhoto')); return; }
+        var store = state.sb.storage.from('listing-photos');
+        var oldPath = avatarPathFromUrl((state.user.user_metadata || {}).avatar_url);
+        /* Same file name every time, so a new photo replaces the old one and storage never grows. */
+        var path = state.user.id + '/avatar.jpg';
+        var up = await store.upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' });
+        if (up.error) {
+          /* This bucket does not allow overwriting: use a fresh name and delete the old one afterwards. */
+          path = state.user.id + '/avatar_' + Date.now() + '.jpg';
+          up = await store.upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+          if (up.error) { throw up.error; }
+        }
+        var url = store.getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+        var r = await state.sb.auth.updateUser({ data: { avatar_url: url } });
+        if (r.error) { throw r.error; }
+        state.user.user_metadata = Object.assign({}, state.user.user_metadata || {}, { avatar_url: url });
+        if (oldPath && oldPath !== path && oldPath.indexOf(state.user.id + '/avatar') === 0) {
+          try { await store.remove([oldPath]); } catch (e2) { /* the old photo stays, harmless */ }
+        }
+        toast(tf('p.photoDone', 'Profile photo updated', 'تم تحديث الصورة'));
+        viewProfile();
+      } catch (error) {
+        toast(errMsg(error));
+      }
     });
     $('#lang').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewProfile(); });
     $('#themeBtn').addEventListener('click', function () { toggleTheme(); viewProfile(); });
@@ -326,4 +400,4 @@
 
   boot();
 // END OF FILE app_views2.js
-             
+                                                                     
