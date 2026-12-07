@@ -70,7 +70,7 @@
     return null;
   }
 
-  async function viewProfile() {
+      async function viewProfile() {
     ensureProfileStyles();
     page('profile', t('nav.profile'), spinnerHtml());
     var mine = await state.sb.from('listings').select('id,title,city,price_cents,period,status,created_at,images').eq('host_id', state.user.id).neq('status', 'REMOVED').order('created_at', { ascending: false });
@@ -281,4 +281,49 @@
     clearInterval(state.timer);
     if (!state.user) { viewAuth('login'); return; }
     var v = state.view;
-    if (Date.now() - (state.pendingAt || 0) > 15000)
+    if (Date.now() - (state.pendingAt || 0) > 15000) { refreshRequestBadge(); refreshActivityDot(); }
+    if (v.name === 'listing') { viewListing(v.params); }
+    else if (v.name === 'create') { viewCreate(); }
+    else if (v.name === 'bookings') { viewBookings(); }
+    else if (v.name === 'chat') { viewChat(v.params); }
+    else if (v.name === 'review') { viewReview(v.params); }
+    else if (v.name === 'requests') { viewRequests(); }
+    else if (v.name === 'activity') { viewActivity(); }
+    else if (v.name === 'wallet') { viewWallet(); }
+    else if (v.name === 'profile') { viewProfile(); }
+    else if (v.name === 'admin') { viewAdmin(v.params); }
+    else { viewExplore(); }
+  }
+
+  /* ---------- Offline overlay ---------- */
+  function syncOffline() { document.getElementById('offline').hidden = navigator.onLine; }
+  window.addEventListener('online', function () { syncOffline(); if (navigator.onLine && state.user) { renderView(); } });
+  window.addEventListener('offline', syncOffline);
+  document.getElementById('offRetry').addEventListener('click', function () {
+    syncOffline();
+    if (navigator.onLine && state.user) { renderView(); }
+  });
+
+  /* ---------- Boot ---------- */
+  async function boot() {
+    applyLang();
+    if (window.MutationObserver) {
+      new MutationObserver(function () { decorate(); }).observe(app, { childList: true, subtree: true });
+    }
+    syncOffline();
+    if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.indexOf('PASTE') === 0 || !cfg.SUPABASE_ANON_KEY || cfg.SUPABASE_ANON_KEY.indexOf('PASTE') === 0) {
+      app.innerHTML = '<div class="card"><h2>' + esc(cfg.APP_NAME || 'Luplex') + '</h2><p>' + esc(t('setup')) + '</p></div>';
+      return;
+    }
+    if (!window.supabase) {
+      app.innerHTML = '<div class="card"><p>' + esc(t('off.msg')) + '</p></div>';
+      return;
+    }
+    state.sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    var s = await state.sb.auth.getSession();
+    if (s.data && s.data.session) { await afterLogin(); } else { viewAuth('login'); }
+  }
+
+  boot();
+// END OF FILE app_views2.js
+             
