@@ -150,6 +150,7 @@ button,.btn,.chip,nav,.card.click,.heart,.topbtn{-webkit-user-select:none;user-s
 .chips::-webkit-scrollbar,.gallery::-webkit-scrollbar,.slides::-webkit-scrollbar,html::-webkit-scrollbar{display:none}
 :focus:not(:focus-visible){outline:none}
 :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .slides img,.gallery img,.thumbs img,img.lth{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none}
 </style>
 </head>
 <body>
@@ -180,6 +181,36 @@ button,.btn,.chip,nav,.card.click,.heart,.topbtn{-webkit-user-select:none;user-s
   });
 }());
 </script>
+  <script>
+(function () {
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('.slides,.gallery,.thumbs,.imgwrap,.lth,img')) { e.preventDefault(); }
+  }, true);
+  function label() {
+    var ar = document.documentElement.lang === 'ar';
+    var groups = document.querySelectorAll('.slides,.gallery,.thumbs');
+    for (var g = 0; g < groups.length; g++) {
+      var imgs = groups[g].querySelectorAll('img');
+      for (var i = 0; i < imgs.length; i++) {
+        var txt = ar ? 'صورة ' + (i + 1) + ' من ' + imgs.length : 'Photo ' + (i + 1) + ' of ' + imgs.length;
+        imgs[i].draggable = false;
+        imgs[i].removeAttribute('title');
+        if (imgs[i].getAttribute('alt') !== txt) { imgs[i].setAttribute('alt', txt); }
+      }
+    }
+    var one = document.querySelectorAll('img.lth');
+    for (var k = 0; k < one.length; k++) { one[k].draggable = false; one[k].setAttribute('alt', ar ? 'صورة الإعلان' : 'Listing photo'); }
+  }
+  var waiting = false;
+  function later() { if (waiting) { return; } waiting = true; setTimeout(function () { waiting = false; label(); }, 50); }
+  document.addEventListener('DOMContentLoaded', function () {
+    var app = document.getElementById('app');
+    if (app && window.MutationObserver) { new MutationObserver(later).observe(app, { childList: true, subtree: true }); }
+    label();
+  });
+}());
+  </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="i18n_en.js"></script>
