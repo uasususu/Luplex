@@ -145,7 +145,7 @@
     return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' });
   }
 
-  function shortDT(v) {
+        function shortDT(v) {
     return new Date(v).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
@@ -215,17 +215,16 @@
       if (len) {
         badge = prev ? (delta >= 0 ? '+' : '-') + Math.abs(delta / prev * 100).toFixed(1) + '%' : (total ? '+' + total : '0');
       }
-            return { points: pts, value: total, delta: delta, badge: badge, last: ts.length ? Math.max.apply(null, ts) : 0 };
+      return { points: pts, value: total, delta: delta, badge: badge, last: ts.length ? Math.max.apply(null, ts) : 0 };
     };
   }
 
   /* Stock-style chart: pills on top, line + filled area, grid, touch/hover readout. */
-// ---- END OF PART 1 of 6 (paste part 2 right below this line) ----
-      function mountChart(id, title, getView, fmt, axisFmt, zeroBase) {
+  function mountChart(id, title, getView, fmt, axisFmt, zeroBase) {
     ensureChartStyles();
     var box = document.getElementById(id);
     if (!box) { return; }
-        var range = '1D';
+    var range = '1D';
     if (zeroBase) {
       ['1D', '7D', '1M', 'ALL'].some(function (r) { if (getView(r).value > 0) { range = r; return true; } return false; });
     }
@@ -268,11 +267,11 @@
         return '<button class="cpill' + (r[0] === range ? ' on' : '') + '" data-r="' + r[0] + '">' + esc(r[0] === 'ALL' ? t('explore.all') : r[0]) + '</button>';
       }).join('');
       var badge = v.badge ? '<span class="cbadge ' + (v.delta >= 0 ? 'up' : 'down') + '">' + esc(v.badge) + '</span>' : '';
-            var note = (zeroBase && v.value === 0 && v.last) ? '<p class="muted csub" style="margin-top:6px">' + esc(tf('ch.quiet', 'No activity in this period.', 'لا يوجد نشاط في هذه الفترة.')) + ' ' + esc(tf('ch.last', 'Last activity:', 'آخر نشاط:')) + ' ' + esc(fmtDate(v.last)) + '</p>' : '';
+      var note = (zeroBase && v.value === 0 && v.last) ? '<p class="muted csub" style="margin-top:6px">' + esc(tf('ch.quiet', 'No activity in this period.', 'لا يوجد نشاط في هذه الفترة.')) + ' ' + esc(tf('ch.last', 'Last activity:', 'آخر نشاط:')) + ' ' + esc(fmtDate(v.last)) + '</p>' : '';
       box.innerHTML =
         '<div class="chead"><div><div class="muted">' + esc(title) + '</div><div class="cval" id="' + id + '_v">' + esc(fmt(v.value)) + '</div>' +
         '<div class="muted csub" id="' + id + '_s">' + esc(subDefault) + '</div></div>' + badge + '</div>' +
-                '<div class="cpills" dir="ltr">' + pills + '</div><div dir="ltr">' + svg + '</div>' + note;
+        '<div class="cpills" dir="ltr">' + pills + '</div><div dir="ltr">' + svg + '</div>' + note;
 
       $$('[data-r]', box).forEach(function (b) {
         b.addEventListener('click', function () { range = b.getAttribute('data-r'); draw(); });
@@ -303,9 +302,8 @@
     draw();
   }
 
-  var CHAT_CLOSED_ART = '<svg viewBox="130 240 1470 1260" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><path d="M882 276C870 277 857 277 844 279C831 280 819 282 806 283C794 285 781 287 768 289C756 291 743 293 731 295C718 297 705 298 693 300C680 302 667 303 655 304C642 306 629 307 617 309C604 310 591 310 578 311C566 313 553 314 540 315C528 316 515 317 502 318C490 320 477 322 464 324C452 326 439 327 427 329C414 331 401 334 389 337C377 340 365 345 353 349C341 353 328 356 317 361C305 366 294 373 283 380C272 386 261 392 251 400C240 407 231 416 222 425C213 434 206 445 198 455C191 465 183 476 178 487C172 498 169 511 166 523C162 536 158 548 157 560C155 573 156 586 156 598C156 611 157 624 159 637C161 649 164 662 168 674C172 686 177 698 184 709C190 719 198 730 207 739C216 747 227 755 238 761C249 767 261 770 273 776C285 781 295 788 307 793C319 799 331 802 343 807C355 811 372 813 378 821C384 829 385 845 379 854C374 862 357 865 345 871C334 877 322 882 312 890C302 897 291 906 284 916C278 927 273 939 271 951C269 963 272 977 272 989C273 1002 274 1015 275 1027C276 1040 276 1053 278 1066C279 1078 281 1091 284 1103C286 1116 287 1129 290 1141C293 1153 298 1165 303 1177C307 1189 311 1201 317 1213C323 1224 330 1234 338 1245C345 1255 353 1265 361 1275C370 1284 379 1293 388 1302C398 1310 408 1318 419 1325C429 1333 439 1341 450 1347C461 1353 473 1358 484 1364C496 1369 506 1376 518 1381C530 1386 542 1389 554 1394C566 1398 578 1404 590 1408C602 1413 614 1415 626 1419C638 1423 650 1427 663 1431C675 1434 687 1438 700 1441C712 1444 725 1446 737 1448C749 1451 762 1455 774 1457C787 1459 799 1460 812 1462C825 1464 837 1466 850 1467C863 1468 876 1468 888 1468C901 1468 914 1468 927 1467C939 1466 952 1464 964 1462C977 1460 989 1456 1002 1453C1014 1449 1026 1446 1038 1441C1050 1436 1060 1429 1071 1423C1083 1417 1094 1412 1105 1404C1115 1397 1124 1387 1133 1379C1143 1370 1153 1362 1161 1353C1170 1343 1177 1333 1184 1322C1192 1312 1199 1301 1206 1291C1212 1280 1219 1269 1225 1258C1231 1246 1236 1235 1242 1224C1248 1212 1253 1201 1259 1189C1265 1178 1272 1167 1278 1156C1285 1146 1291 1134 1299 1124C1306 1114 1316 1106 1325 1096C1334 1087 1342 1077 1351 1069C1361 1060 1372 1054 1382 1045C1391 1037 1400 1028 1410 1020C1420 1012 1431 1005 1441 997C1450 989 1460 980 1467 970C1475 960 1486 948 1486 937C1487 926 1479 913 1472 903C1464 893 1452 887 1442 879C1432 871 1417 864 1413 855C1408 845 1408 829 1414 820C1420 812 1437 808 1448 803C1459 797 1471 792 1482 786C1494 780 1505 774 1516 767C1526 760 1536 751 1544 742C1553 732 1563 722 1566 711C1569 700 1566 686 1564 674C1561 662 1556 649 1550 638C1544 627 1536 617 1528 607C1520 597 1511 587 1503 578C1494 569 1486 559 1476 550C1467 542 1456 535 1445 528C1435 521 1424 513 1412 509C1401 505 1387 504 1375 503C1362 503 1350 507 1337 508C1324 509 1310 512 1299 509C1287 506 1273 502 1268 493C1263 484 1269 467 1268 455C1268 442 1271 428 1266 417C1261 407 1248 399 1239 391C1229 383 1218 376 1207 369C1197 363 1185 358 1173 352C1162 345 1152 337 1141 332C1129 326 1117 322 1105 317C1094 312 1082 306 1071 302C1059 297 1046 295 1034 292C1021 288 1009 285 997 282C984 280 971 279 959 277C946 276 933 275 920 275C908 275 895 275 882 276Z" fill="#1e5e5e" stroke="#c9a24e" stroke-width="7" stroke-dasharray="26 22" stroke-linecap="round"/><path d="M893 317C880 318 868 319 855 320C842 321 830 322 817 324C804 325 792 327 779 329C767 331 754 333 742 335C729 337 716 339 704 340C691 342 679 343 666 345C653 346 641 347 628 348C615 350 603 350 590 352C577 353 565 354 552 355C539 356 527 357 514 359C501 360 489 362 476 364C464 367 451 369 439 372C427 375 414 378 402 383C390 387 378 391 367 396C355 402 344 407 333 414C322 421 312 428 302 436C292 444 283 453 275 463C266 472 259 483 253 494C246 505 241 516 236 528C232 540 229 553 227 565C225 578 225 591 225 603C225 616 226 629 228 641C230 654 233 666 237 678C241 690 246 702 253 712C260 723 270 732 279 740C289 748 300 754 312 760C323 767 335 771 346 776C358 781 370 786 382 790C394 795 411 796 418 803C424 811 428 827 423 835C419 843 401 847 390 853C379 860 367 865 357 873C348 881 338 891 333 902C328 913 329 927 328 939C328 952 330 965 331 977C332 990 333 1003 334 1015C335 1028 336 1041 338 1053C340 1066 342 1078 345 1091C349 1103 352 1115 357 1127C361 1139 367 1150 373 1162C379 1173 386 1183 394 1193C401 1204 410 1213 419 1222C427 1231 437 1240 447 1248C457 1256 467 1263 478 1270C489 1277 500 1283 511 1289C522 1295 534 1300 546 1305C557 1310 569 1315 581 1320C593 1324 605 1328 617 1332C629 1336 641 1340 653 1344C665 1348 678 1351 690 1354C702 1358 714 1361 727 1364C739 1367 752 1370 764 1372C777 1374 789 1377 802 1379C814 1380 827 1382 839 1383C852 1384 865 1385 878 1385C890 1385 903 1385 916 1384C928 1383 941 1381 954 1379C966 1377 978 1374 991 1370C1003 1367 1015 1362 1026 1357C1038 1352 1049 1346 1060 1339C1071 1333 1081 1325 1091 1317C1101 1309 1110 1300 1119 1291C1128 1282 1136 1272 1144 1262C1152 1252 1159 1242 1166 1231C1172 1220 1179 1209 1185 1198C1191 1187 1196 1175 1202 1164C1208 1153 1214 1141 1220 1130C1226 1119 1232 1108 1239 1097C1246 1087 1254 1076 1262 1067C1270 1057 1279 1048 1288 1039C1297 1030 1307 1022 1317 1014C1327 1006 1337 998 1347 990C1356 982 1367 974 1376 966C1386 958 1396 950 1404 940C1411 930 1420 917 1420 906C1419 895 1410 883 1402 873C1394 864 1380 859 1371 850C1363 841 1350 829 1352 820C1353 811 1367 801 1377 794C1387 787 1400 783 1412 777C1423 772 1435 766 1445 759C1456 752 1467 745 1475 735C1483 726 1490 714 1492 702C1494 690 1491 677 1487 665C1483 653 1476 642 1469 631C1462 620 1454 610 1446 601C1438 591 1429 582 1420 573C1411 564 1401 555 1391 548C1381 541 1370 533 1358 529C1347 524 1333 522 1321 522C1308 521 1296 523 1283 524C1270 525 1255 531 1245 527C1235 523 1226 512 1223 502C1220 491 1229 476 1226 464C1224 452 1218 440 1210 431C1202 421 1190 415 1179 408C1169 401 1158 395 1147 389C1136 382 1124 376 1113 370C1102 365 1090 359 1079 354C1067 349 1055 344 1043 340C1031 336 1019 333 1006 330C994 327 982 324 969 322C956 320 944 319 931 318C918 318 906 317 893 317Z" fill="#236b6a"/><path d="M357 265V335M322 300H392" stroke="#d4a24b" stroke-width="7" stroke-linecap="round" fill="none"/><polygon points="835,520 556,1110 1113,1110" fill="#1a8a8b" stroke="#ffffff" stroke-width="9" stroke-linejoin="miter"/><path d="M835 540V738M767 705H902M671 907H998M627 1003H1043M680 1003V1108M989 1003V1108" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="835" cy="850" rx="155" ry="78" fill="#ffffff" stroke="#f18e4d" stroke-width="7"/><circle cx="835" cy="850" r="58" fill="#1a1a1a"/><circle cx="851" cy="834" r="11" fill="#ffffff"/></svg>';
+                                                               var CHAT_CLOSED_ART = '<svg viewBox="130 240 1470 1260" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><path d="M882 276C870 277 857 277 844 279C831 280 819 282 806 283C794 285 781 287 768 289C756 291 743 293 731 295C718 297 705 298 693 300C680 302 667 303 655 304C642 306 629 307 617 309C604 310 591 310 578 311C566 313 553 314 540 315C528 316 515 317 502 318C490 320 477 322 464 324C452 326 439 327 427 329C414 331 401 334 389 337C377 340 365 345 353 349C341 353 328 356 317 361C305 366 294 373 283 380C272 386 261 392 251 400C240 407 231 416 222 425C213 434 206 445 198 455C191 465 183 476 178 487C172 498 169 511 166 523C162 536 158 548 157 560C155 573 156 586 156 598C156 611 157 624 159 637C161 649 164 662 168 674C172 686 177 698 184 709C190 719 198 730 207 739C216 747 227 755 238 761C249 767 261 770 273 776C285 781 295 788 307 793C319 799 331 802 343 807C355 811 372 813 378 821C384 829 385 845 379 854C374 862 357 865 345 871C334 877 322 882 312 890C302 897 291 906 284 916C278 927 273 939 271 951C269 963 272 977 272 989C273 1002 274 1015 275 1027C276 1040 276 1053 278 1066C279 1078 281 1091 284 1103C286 1116 287 1129 290 1141C293 1153 298 1165 303 1177C307 1189 311 1201 317 1213C323 1224 330 1234 338 1245C345 1255 353 1265 361 1275C370 1284 379 1293 388 1302C398 1310 408 1318 419 1325C429 1333 439 1341 450 1347C461 1353 473 1358 484 1364C496 1369 506 1376 518 1381C530 1386 542 1389 554 1394C566 1398 578 1404 590 1408C602 1413 614 1415 626 1419C638 1423 650 1427 663 1431C675 1434 687 1438 700 1441C712 1444 725 1446 737 1448C749 1451 762 1455 774 1457C787 1459 799 1460 812 1462C825 1464 837 1466 850 1467C863 1468 876 1468 888 1468C901 1468 914 1468 927 1467C939 1466 952 1464 964 1462C977 1460 989 1456 1002 1453C1014 1449 1026 1446 1038 1441C1050 1436 1060 1429 1071 1423C1083 1417 1094 1412 1105 1404C1115 1397 1124 1387 1133 1379C1143 1370 1153 1362 1161 1353C1170 1343 1177 1333 1184 1322C1192 1312 1199 1301 1206 1291C1212 1280 1219 1269 1225 1258C1231 1246 1236 1235 1242 1224C1248 1212 1253 1201 1259 1189C1265 1178 1272 1167 1278 1156C1285 1146 1291 1134 1299 1124C1306 1114 1316 1106 1325 1096C1334 1087 1342 1077 1351 1069C1361 1060 1372 1054 1382 1045C1391 1037 1400 1028 1410 1020C1420 1012 1431 1005 1441 997C1450 989 1460 980 1467 970C1475 960 1486 948 1486 937C1487 926 1479 913 1472 903C1464 893 1452 887 1442 879C1432 871 1417 864 1413 855C1408 845 1408 829 1414 820C1420 812 1437 808 1448 803C1459 797 1471 792 1482 786C1494 780 1505 774 1516 767C1526 760 1536 751 1544 742C1553 732 1563 722 1566 711C1569 700 1566 686 1564 674C1561 662 1556 649 1550 638C1544 627 1536 617 1528 607C1520 597 1511 587 1503 578C1494 569 1486 559 1476 550C1467 542 1456 535 1445 528C1435 521 1424 513 1412 509C1401 505 1387 504 1375 503C1362 503 1350 507 1337 508C1324 509 1310 512 1299 509C1287 506 1273 502 1268 493C1263 484 1269 467 1268 455C1268 442 1271 428 1266 417C1261 407 1248 399 1239 391C1229 383 1218 376 1207 369C1197 363 1185 358 1173 352C1162 345 1152 337 1141 332C1129 326 1117 322 1105 317C1094 312 1082 306 1071 302C1059 297 1046 295 1034 292C1021 288 1009 285 997 282C984 280 971 279 959 277C946 276 933 275 920 275C908 275 895 275 882 276Z" fill="#1e5e5e" stroke="#c9a24e" stroke-width="7" stroke-dasharray="26 22" stroke-linecap="round"/><path d="M893 317C880 318 868 319 855 320C842 321 830 322 817 324C804 325 792 327 779 329C767 331 754 333 742 335C729 337 716 339 704 340C691 342 679 343 666 345C653 346 641 347 628 348C615 350 603 350 590 352C577 353 565 354 552 355C539 356 527 357 514 359C501 360 489 362 476 364C464 367 451 369 439 372C427 375 414 378 402 383C390 387 378 391 367 396C355 402 344 407 333 414C322 421 312 428 302 436C292 444 283 453 275 463C266 472 259 483 253 494C246 505 241 516 236 528C232 540 229 553 227 565C225 578 225 591 225 603C225 616 226 629 228 641C230 654 233 666 237 678C241 690 246 702 253 712C260 723 270 732 279 740C289 748 300 754 312 760C323 767 335 771 346 776C358 781 370 786 382 790C394 795 411 796 418 803C424 811 428 827 423 835C419 843 401 847 390 853C379 860 367 865 357 873C348 881 338 891 333 902C328 913 329 927 328 939C328 952 330 965 331 977C332 990 333 1003 334 1015C335 1028 336 1041 338 1053C340 1066 342 1078 345 1091C349 1103 352 1115 357 1127C361 1139 367 1150 373 1162C379 1173 386 1183 394 1193C401 1204 410 1213 419 1222C427 1231 437 1240 447 1248C457 1256 467 1263 478 1270C489 1277 500 1283 511 1289C522 1295 534 1300 546 1305C557 1310 569 1315 581 1320C593 1324 605 1328 617 1332C629 1336 641 1340 653 1344C665 1348 678 1351 690 1354C702 1358 714 1361 727 1364C739 1367 752 1370 764 1372C777 1374 789 1377 802 1379C814 1380 827 1382 839 1383C852 1384 865 1385 878 1385C890 1385 903 1385 916 1384C928 1383 941 1381 954 1379C966 1377 978 1374 991 1370C1003 1367 1015 1362 1026 1357C1038 1352 1049 1346 1060 1339C1071 1333 1081 1325 1091 1317C1101 1309 1110 1300 1119 1291C1128 1282 1136 1272 1144 1262C1152 1252 1159 1242 1166 1231C1172 1220 1179 1209 1185 1198C1191 1187 1196 1175 1202 1164C1208 1153 1214 1141 1220 1130C1226 1119 1232 1108 1239 1097C1246 1087 1254 1076 1262 1067C1270 1057 1279 1048 1288 1039C1297 1030 1307 1022 1317 1014C1327 1006 1337 998 1347 990C1356 982 1367 974 1376 966C1386 958 1396 950 1404 940C1411 930 1420 917 1420 906C1419 895 1410 883 1402 873C1394 864 1380 859 1371 850C1363 841 1350 829 1352 820C1353 811 1367 801 1377 794C1387 787 1400 783 1412 777C1423 772 1435 766 1445 759C1456 752 1467 745 1475 735C1483 726 1490 714 1492 702C1494 690 1491 677 1487 665C1483 653 1476 642 1469 631C1462 620 1454 610 1446 601C1438 591 1429 582 1420 573C1411 564 1401 555 1391 548C1381 541 1370 533 1358 529C1347 524 1333 522 1321 522C1308 521 1296 523 1283 524C1270 525 1255 531 1245 527C1235 523 1226 512 1223 502C1220 491 1229 476 1226 464C1224 452 1218 440 1210 431C1202 421 1190 415 1179 408C1169 401 1158 395 1147 389C1136 382 1124 376 1113 370C1102 365 1090 359 1079 354C1067 349 1055 344 1043 340C1031 336 1019 333 1006 330C994 327 982 324 969 322C956 320 944 319 931 318C918 318 906 317 893 317Z" fill="#236b6a"/><path d="M357 265V335M322 300H392" stroke="#d4a24b" stroke-width="7" stroke-linecap="round" fill="none"/><polygon points="835,520 556,1110 1113,1110" fill="#1a8a8b" stroke="#ffffff" stroke-width="9" stroke-linejoin="miter"/><path d="M835 540V738M767 705H902M671 907H998M627 1003H1043M680 1003V1108M989 1003V1108" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="835" cy="850" rx="155" ry="78" fill="#ffffff" stroke="#f18e4d" stroke-width="7"/><circle cx="835" cy="850" r="58" fill="#1a1a1a"/><circle cx="851" cy="834" r="11" fill="#ffffff"/></svg>';
 
-// ---- END OF PART 2 of 6 (paste part 3 right below this line) ----
   function listingThumb(id, title) {
     var l = state.cache[id], img = null;
     if (l && l.images) {
@@ -425,9 +423,27 @@
   }
 
   /* ---------- Create listing ---------- */
+  function ensureThumbStyles() {
+    if (document.getElementById('thumbStyles')) { return; }
+    var st = document.createElement('style');
+    st.id = 'thumbStyles';
+    st.textContent = [
+      '#cphotos{color:transparent}',
+      '#cphotos::file-selector-button{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px;font-family:inherit;margin-inline-end:12px;cursor:pointer}',
+      '.thumbs{padding-top:8px;gap:10px}',
+      '.thumbs .thumb{position:relative;width:64px;height:64px}',
+      '.thumbs .thumb img{display:block}',
+      '.thumbx{position:absolute;top:-8px;inset-inline-end:-8px;width:26px;height:26px;border-radius:50%;border:2px solid var(--card);background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}',
+      '.thumbx svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
   function viewCreate() {
     if (!hasPhone()) { viewPhone(); return; }
     ensureChartStyles();
+    ensureThumbStyles();
+    var selected = [];
     var cityOptions = CITIES.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(lang === 'ar' ? c[1] : c[0]) + '</option>'; }).join('');
     page('explore', t('explore.list'),
       '<div class="card"><div id="feeinfo" class="muted" style="margin-bottom:6px"></div><label>' + esc(t('c.title')) + '</label><input id="ctitle" maxlength="80">' +
@@ -450,16 +466,42 @@
       var n = countWords($('#cdesc').value);
       var el = $('#wc'); el.textContent = n; el.className = n > 399 ? 'bad' : '';
     });
+
+    function renderThumbs() {
+      var removeLabel = lang === 'ar' ? 'إزالة الصورة' : 'Remove photo';
+      $('#thumbs').innerHTML = selected.map(function (s, i) {
+        return '<div class="thumb"><img src="' + s.url + '" alt="">' +
+          '<button type="button" class="thumbx" data-rm="' + i + '" aria-label="' + esc(removeLabel) + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+      }).join('');
+    }
+
     $('#cphotos').addEventListener('change', function () {
-      var files = Array.prototype.slice.call($('#cphotos').files);
-      if (files.length > 11) { toast(t('c.maxPhotos')); $('#cphotos').value = ''; $('#thumbs').innerHTML = ''; return; }
-      $('#thumbs').innerHTML = files.map(function (f) { return '<img src="' + URL.createObjectURL(f) + '">'; }).join('');
+      var input = $('#cphotos');
+      var picked = Array.prototype.slice.call(input.files);
+      input.value = '';
+      var room = 11 - selected.length;
+      if (picked.length > room) { toast(t('c.maxPhotos')); picked = picked.slice(0, Math.max(0, room)); }
+      picked.forEach(function (f) { selected.push({ file: f, url: URL.createObjectURL(f) }); });
+      renderThumbs();
     });
+
+    $('#thumbs').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-rm]') : null;
+      if (!b) { return; }
+      var i = parseInt(b.getAttribute('data-rm'), 10);
+      if (selected[i]) {
+        URL.revokeObjectURL(selected[i].url);
+        selected.splice(i, 1);
+        renderThumbs();
+      }
+    });
+
     $('#cpub').addEventListener('click', async function () {
       var btn = $('#cpub'), stat = $('#cstat');
       var title = $('#ctitle').value.trim(), desc = $('#cdesc').value.trim();
       var price = Math.round(parseFloat($('#cprice').value) * 100);
-      var files = Array.prototype.slice.call($('#cphotos').files);
+      var files = selected.map(function (s) { return s.file; });
       if (title.length < 3 || desc === '' || !(price > 0)) { toast(t('c.fill')); return; }
       if (countWords(desc) > 399) { toast(t('err.DESCRIPTION_TOO_LONG')); return; }
       if (files.length < 1) { toast(t('c.noPhoto')); return; }
@@ -496,8 +538,7 @@
     });
   }
 
-// ---- END OF PART 3 of 6 (paste part 4 right below this line) ----
-    /* ---------- Swipe to dismiss expired bookings (stored on this device only) ---------- */
+  /* ---------- Swipe to dismiss expired bookings (stored on this device only) ---------- */
   var memDismissed = [];
   var undoTimer = null;
 
@@ -547,7 +588,7 @@
     undoTimer = setTimeout(function () { if (bar.parentNode) { bar.parentNode.removeChild(bar); } }, 5000);
   }
 
-  function dismissBooking(id, bk) {
+      function dismissBooking(id, bk) {
     var list = dismissedList();
     if (list.indexOf(id) < 0) { list.push(id); }
     memDismissed.push(id);
@@ -671,7 +712,6 @@
     });
   }
 
-// ---- END OF PART 4 of 6 (paste part 5 right below this line) ----
   /* ---------- Requests (waiting, declined and expired) ---------- */
   async function viewRequests() {
     ensureSwipeStyles();
@@ -683,7 +723,7 @@
     var rest = rows.filter(function (b) { return waiting.indexOf(b) < 0; });
     setRequestBadge(waiting.length);
 
-    function rowHtml(b, open) {
+            function rowHtml(b, open) {
       var host = b.my_role === 'HOST';
       var pending = b.status === 'REQUESTED';
       var declined = b.status === 'DECLINED';
@@ -836,7 +876,7 @@
     if (b) { go(b.getAttribute('data-go')); }
   });
 
-  /* ---------- Top bar actions, activity dot, sign-up screen and phone texts ---------- */
+          /* ---------- Top bar actions, activity dot, sign-up screen and phone texts ---------- */
   var NEW2_I18N = {
     en: {
       'auth.welcome': 'Welcome to Luplex',
@@ -882,8 +922,7 @@
     }
   };
 
-// ---- END OF PART 5 of 6 (paste part 6 right below this line) ----
-   function addNew2I18n() {
+  function addNew2I18n() {
     if (typeof I18N === 'undefined') { return false; }
     Object.keys(NEW2_I18N).forEach(function (l) {
       I18N[l] = I18N[l] || {};
@@ -1126,4 +1165,4 @@
     });
   }
 // END OF FILE app_views1.js
-                                                                                  
+        
