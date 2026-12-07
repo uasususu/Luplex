@@ -215,7 +215,7 @@
       if (len) {
         badge = prev ? (delta >= 0 ? '+' : '-') + Math.abs(delta / prev * 100).toFixed(1) + '%' : (total ? '+' + total : '0');
       }
-      return { points: pts, value: total, delta: delta, badge: badge };
+            return { points: pts, value: total, delta: delta, badge: badge, last: ts.length ? Math.max.apply(null, ts) : 0 };
     };
   }
 
@@ -225,7 +225,10 @@
     ensureChartStyles();
     var box = document.getElementById(id);
     if (!box) { return; }
-    var range = '1M';
+        var range = '1D';
+    if (zeroBase) {
+      ['1D', '7D', '1M', 'ALL'].some(function (r) { if (getView(r).value > 0) { range = r; return true; } return false; });
+    }
     var W = 320, H = 150, PL = 6, PR = 44, PT = 10, PB = 20;
     var gid = 'cg_' + id;
     function lab(ts) { return range === '1D' ? shortDT(ts) : fmtDate(ts); }
@@ -265,10 +268,11 @@
         return '<button class="cpill' + (r[0] === range ? ' on' : '') + '" data-r="' + r[0] + '">' + esc(r[0] === 'ALL' ? t('explore.all') : r[0]) + '</button>';
       }).join('');
       var badge = v.badge ? '<span class="cbadge ' + (v.delta >= 0 ? 'up' : 'down') + '">' + esc(v.badge) + '</span>' : '';
+            var note = (zeroBase && v.value === 0 && v.last) ? '<p class="muted csub" style="margin-top:6px">' + esc(tf('ch.quiet', 'No activity in this period.', 'لا يوجد نشاط في هذه الفترة.')) + ' ' + esc(tf('ch.last', 'Last activity:', 'آخر نشاط:')) + ' ' + esc(fmtDate(v.last)) + '</p>' : '';
       box.innerHTML =
         '<div class="chead"><div><div class="muted">' + esc(title) + '</div><div class="cval" id="' + id + '_v">' + esc(fmt(v.value)) + '</div>' +
         '<div class="muted csub" id="' + id + '_s">' + esc(subDefault) + '</div></div>' + badge + '</div>' +
-        '<div class="cpills" dir="ltr">' + pills + '</div><div dir="ltr">' + svg + '</div>';
+                '<div class="cpills" dir="ltr">' + pills + '</div><div dir="ltr">' + svg + '</div>' + note;
 
       $$('[data-r]', box).forEach(function (b) {
         b.addEventListener('click', function () { range = b.getAttribute('data-r'); draw(); });
