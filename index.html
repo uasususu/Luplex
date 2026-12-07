@@ -151,6 +151,10 @@ button,.btn,.chip,nav,.card.click,.heart,.topbtn{-webkit-user-select:none;user-s
 :focus:not(:focus-visible){outline:none}
 :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   .slides img,.gallery img,.thumbs img,img.lth{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none}
+
+/* Block text selection / copy on long press (inputs stay selectable) */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"],.copyable{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -183,9 +187,21 @@ button,.btn,.chip,nav,.card.click,.heart,.topbtn{-webkit-user-select:none;user-s
 </script>
   <script>
 (function () {
-  document.addEventListener('contextmenu', function (e) {
+  function inField(e) {
     var t = e.target;
-    if (t && t.closest && t.closest('.slides,.gallery,.thumbs,.imgwrap,.lth,img')) { e.preventDefault(); }
+    return !!(t && t.closest && t.closest('input,textarea,[contenteditable="true"],.copyable'));
+  }
+  document.addEventListener('contextmenu', function (e) {
+    if (inField(e)) { return; }
+    e.preventDefault();
+  }, true);
+  document.addEventListener('selectstart', function (e) {
+    if (inField(e)) { return; }
+    e.preventDefault();
+  }, true);
+  document.addEventListener('copy', function (e) {
+    if (inField(e)) { return; }
+    e.preventDefault();
   }, true);
   function label() {
     var ar = document.documentElement.lang === 'ar';
