@@ -153,8 +153,10 @@ button,.btn,.chip,nav,.card.click,.heart,.topbtn{-webkit-user-select:none;user-s
   .slides img,.gallery img,.thumbs img,img.lth{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none}
 
 /* Block text selection / copy on long press (inputs stay selectable) */
-html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input,textarea,[contenteditable="true"],.copyable{-webkit-user-select:text;user-select:text}
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+input,textarea,[contenteditable="true"],.copyable{-webkit-user-select:text!important;user-select:text!important}
+::selection{background:transparent}
+input::selection,textarea::selection,.copyable::selection{background:Highlight}
 </style>
 </head>
 <body>
@@ -203,6 +205,20 @@ input,textarea,[contenteditable="true"],.copyable{-webkit-user-select:text;user-
     if (inField(e)) { return; }
     e.preventDefault();
   }, true);
+  document.addEventListener('cut', function (e) {
+    if (inField(e)) { return; }
+    e.preventDefault();
+  }, true);
+  document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
+  /* last line of defence: if any selection still appears outside a field, clear it */
+  document.addEventListener('selectionchange', function () {
+    var s = window.getSelection && window.getSelection();
+    if (!s || s.isCollapsed || !s.rangeCount) { return; }
+    var n = s.anchorNode;
+    var el = n && (n.nodeType === 1 ? n : n.parentElement);
+    if (el && el.closest && el.closest('input,textarea,[contenteditable="true"],.copyable')) { return; }
+    s.removeAllRanges();
+  });
   function label() {
     var ar = document.documentElement.lang === 'ar';
     var groups = document.querySelectorAll('.slides,.gallery,.thumbs');
