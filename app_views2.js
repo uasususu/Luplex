@@ -464,3 +464,162 @@
   boot();
 // END OF FILE app_views2.js
             
+/* Luplex polish: fonts, photo-first cards, sticky booking bar, motion.
+   Load AFTER app_views2.js. Safe to remove: the app works without it. */
+(function () {
+  'use strict';
+
+  /* ---------- Fonts (Inter + Newsreader for English, system/Cairo for Arabic) ---------- */
+  try {
+    var pc1 = document.createElement('link'); pc1.rel = 'preconnect'; pc1.href = 'https://fonts.googleapis.com';
+    var pc2 = document.createElement('link'); pc2.rel = 'preconnect'; pc2.href = 'https://fonts.gstatic.com'; pc2.crossOrigin = '';
+    var fl = document.createElement('link'); fl.rel = 'stylesheet';
+    fl.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Cairo:wght@400;600;700&display=swap';
+    document.head.appendChild(pc1); document.head.appendChild(pc2); document.head.appendChild(fl);
+  } catch (e) { /* fonts are optional */ }
+
+  var css = [
+    /* typography */
+    'html,body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}',
+    'html[dir=rtl] body,[dir=rtl] input,[dir=rtl] button,[dir=rtl] select,[dir=rtl] textarea{font-family:Cairo,system-ui,"Noto Sans Arabic",sans-serif}',
+    'h1,h2{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em}',
+    'h1{font-size:30px;line-height:1.15}',
+    'h2{font-size:22px}',
+    '[dir=rtl] h1,[dir=rtl] h2{font-family:Cairo,system-ui,sans-serif;letter-spacing:0}',
+    '.price{font-family:"Newsreader",Georgia,serif;font-weight:700}',
+    '[dir=rtl] .price{font-family:Cairo,system-ui,sans-serif}',
+
+    /* photo-first listing cards */
+    '.card.click:has(.imgwrap){background:none;border:0;padding:0;margin:18px 0 22px}',
+    '.card.click:has(.imgwrap) .slides{border-radius:20px}',
+    '.card.click:has(.imgwrap) .slides img{height:268px}',
+    '.card.featured:has(.imgwrap){border:0;box-shadow:none}',
+    '.card.featured:has(.imgwrap) .slides{box-shadow:0 0 0 2px #e0b64a,0 8px 24px #e0b64a33}',
+    '.pricepill{position:absolute;inset-inline-start:12px;bottom:12px;z-index:2;display:inline-flex;align-items:baseline;gap:5px;height:36px;padding:0 14px;border-radius:999px;background:rgba(22,20,18,.8);color:#f3eee4;line-height:36px;pointer-events:none;direction:ltr}',
+    '.pricepill .price{color:#f3eee4;font-size:19px}',
+    '.pricepill small{font-size:12px;color:#d9d1c4;font-weight:400}',
+    '.imgwrap .heart{width:44px;height:44px}',
+
+    /* bigger hero photo on the listing page */
+    '.imgwrap.tall .slides{border-radius:20px}',
+    '.imgwrap.tall .slides img{height:340px}',
+
+    /* sticky booking bar */
+    '.stickybook{position:fixed;left:0;right:0;z-index:4;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--card);border-top:1px solid var(--border);transform:translateY(0);transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .2s}',
+    '.stickybook.hide{transform:translateY(120%);opacity:0;pointer-events:none}',
+    '.stickybook .sbp{font-family:"Newsreader",Georgia,serif;font-weight:700;font-size:22px;line-height:1.1;direction:ltr}',
+    '.stickybook .sbp small{display:block;font:400 12px Inter,system-ui,sans-serif;color:var(--muted);margin-top:2px}',
+    '[dir=rtl] .stickybook .sbp,[dir=rtl] .stickybook .sbp small{font-family:Cairo,system-ui,sans-serif}',
+    '.stickybook button{border:0;border-radius:16px;background:var(--accent2);color:var(--on-accent2);font:700 16px/1 inherit;font-family:inherit;height:52px;padding:0 24px;cursor:pointer}',
+    'body.hasSticky #app{padding-bottom:84px}',
+
+    /* motion */
+    '.btn,.chip,nav button,.heart,.topbtn,.stickybook button{transition:transform .15s ease,background-color .2s,border-color .2s,color .2s}',
+    '.btn:active,.chip:active,.stickybook button:active,.topbtn:active{transform:scale(.96)}',
+    'nav button:active{transform:scale(.92)}',
+    '.card.click{transition:transform .2s ease}',
+    '.card.click:active{transform:scale(.985)}',
+    '.heart:active{transform:scale(.88)}',
+    '.heart.on svg{animation:lxpop .35s cubic-bezier(.3,1.6,.5,1)}',
+    '@keyframes lxpop{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}',
+    '.slides img{transition:opacity .25s}',
+    '@keyframes lxfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
+    '.card.click:has(.imgwrap){animation:lxfade .35s ease both}',
+    '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'
+  ].join('\n');
+  var st = document.createElement('style'); st.id = 'polishStyles'; st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- helpers ---------- */
+  function tr(key, en, ar) {
+    try { if (typeof t === 'function') { var v = t(key); if (v && v !== key) { return v; } } } catch (e) { /* ignore */ }
+    return (document.documentElement.getAttribute('lang') === 'ar') ? ar : en;
+  }
+
+  /* price pill on listing cards */
+  function enhanceCards(root) {
+    var cards = root.querySelectorAll('.card.click');
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      if (c.getAttribute('data-pp')) { continue; }
+      var wrap = c.querySelector('.imgwrap');
+      var price = c.querySelector('.price');
+      if (!wrap || !price || wrap.contains(price)) { continue; }
+      c.setAttribute('data-pp', '1');
+      var raw = (price.textContent || '').trim();
+      var m = raw.match(/^(.*?)\s*\/\s*(.+)$/);
+      var pill = document.createElement('div');
+      pill.className = 'pricepill';
+      var main = document.createElement('span'); main.className = 'price';
+      main.textContent = (m ? m[1] : raw).replace(/\.00(?=\s|$)/, '');
+      pill.appendChild(main);
+      if (m) { var per = document.createElement('small'); per.textContent = '/ ' + m[2]; pill.appendChild(per); }
+      if (getComputedStyle(wrap).position === 'static') { wrap.style.position = 'relative'; }
+      wrap.appendChild(pill);
+      price.style.display = 'none';
+    }
+  }
+
+  /* sticky booking bar */
+  var bar = null, io = null;
+  function removeBar() {
+    if (io) { io.disconnect(); io = null; }
+    if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); }
+    bar = null;
+    document.body.classList.remove('hasSticky');
+  }
+  function syncBar() {
+    var go = document.getElementById('bgo');
+    if (!go) { if (bar) { removeBar(); } return; }
+    if (bar) { return; }
+    var priceEl = document.querySelector('#app .imgwrap.tall + .spread .price');
+    if (!priceEl) { return; }
+    var raw = priceEl.textContent.trim();
+    var m = raw.match(/^(.*?)\s*\/\s*(.+)$/);
+    bar = document.createElement('div');
+    bar.className = 'stickybook hide';
+    var left = document.createElement('div'); left.className = 'sbp';
+    left.appendChild(document.createTextNode((m ? m[1] : raw).replace(/\.00(?=\s|$)/, '')));
+    if (m) { var s = document.createElement('small'); s.textContent = '/ ' + m[2]; left.appendChild(s); }
+    var btn = document.createElement('button'); btn.type = 'button';
+    btn.textContent = tr('l.book', 'Request to book', 'اطلب الحجز');
+    btn.addEventListener('click', function () {
+      var target = go.closest('.card') || go;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    bar.appendChild(left); bar.appendChild(btn);
+    var nav = document.querySelector('nav');
+    bar.style.bottom = (nav ? nav.offsetHeight : 0) + 'px';
+    document.body.appendChild(bar);
+    document.body.classList.add('hasSticky');
+    // show the bar only while the real booking card is off screen
+    var card = go.closest('.card') || go;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        var visible = entries[0] && entries[0].isIntersecting;
+        if (bar) { bar.classList.toggle('hide', !!visible); }
+      }, { threshold: 0.2 });
+      io.observe(card);
+    } else { bar.classList.remove('hide'); }
+  }
+
+  var pending = false;
+  function run() {
+    pending = false;
+    try {
+      var app = document.getElementById('app');
+      if (!app) { return; }
+      enhanceCards(app);
+      syncBar();
+    } catch (e) { /* never break the app */ }
+  }
+  function schedule() { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(run); } }
+
+  function start() {
+    var app = document.getElementById('app');
+    if (!app) { return setTimeout(start, 200); }
+    new MutationObserver(schedule).observe(app, { childList: true, subtree: true });
+    schedule();
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
+})();
