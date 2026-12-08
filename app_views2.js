@@ -1,5 +1,18 @@
 'use strict';
 
+  /* ---------- No page zoom (only the full-screen photo viewer zooms, with its own code) ---------- */
+  (function () {
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m) { m.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'); }
+    var st = document.createElement('style');
+    st.id = 'nozoomStyles';
+    st.textContent = 'html,body{touch-action:pan-x pan-y}';
+    document.head.appendChild(st);
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+      document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false });
+    });
+  }());
+
   /* ---------- Wallet ---------- */
   async function viewWallet() {
     page('wallet', t('nav.wallet'), spinnerHtml());
@@ -58,7 +71,20 @@
       '.pfcell{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:var(--card2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--muted)}',
       '.pfcell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}',
       '.pfprice{position:absolute;bottom:5px;inset-inline-start:5px;max-width:calc(100% - 10px);background:rgba(28,26,23,.75);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.pfoff{position:absolute;top:5px;inset-inline-end:5px;background:rgba(28,26,23,.75);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}'
+      '.pfoff{position:absolute;top:5px;inset-inline-end:5px;background:rgba(28,26,23,.75);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}',
+      '.shead{font-size:13px;font-weight:600;color:var(--muted);margin:22px 6px 8px}',
+      '.shead:first-child{margin-top:6px}',
+      '.sgroup{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}',
+      '.srow{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:54px;padding:14px 16px;background:none;border:0;border-radius:0;color:var(--text);font:inherit;font-size:16px;text-align:start;text-decoration:none}',
+      'button.srow,a.srow{cursor:pointer}',
+      '.srow + .srow{border-top:1px solid var(--border)}',
+      'button.srow:active,a.srow:active{background:var(--card2)}',
+      '.sico{flex:0 0 auto;width:22px;height:22px;color:var(--muted);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+      '.slab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}',
+      '.sval{flex:0 0 auto;color:var(--muted);font-size:15px}',
+      '.slab.sval{flex:1;font-size:16px}',
+      '.schev{flex:0 0 auto;width:18px;height:18px;color:var(--muted);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}',
+      '.srow.red,.srow.red .sico{color:var(--danger)}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -105,6 +131,32 @@
     return m ? decodeURIComponent(m[1]) : null;
   }
 
+  /* ---------- Settings rows: grouped list with icons, values and chevrons ---------- */
+  var STG_ICONS = {
+    globe: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/><path d="M9 12l2 2 4-4"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/>',
+    ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+    admin: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/><path d="M12 8v4M12 15h.01"/>',
+    out: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 8l4 4-4 4M20 12H9"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'
+  };
+  var STG_CHEV = '<svg class="schev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  function stgIcon(name) { return '<svg class="sico" viewBox="0 0 24 24" aria-hidden="true">' + STG_ICONS[name] + '</svg>'; }
+  function stgRow(o) {
+    var inner = stgIcon(o.icon) + '<span class="slab">' + esc(o.label) + '</span>' +
+      (o.value ? '<span class="sval">' + esc(o.value) + '</span>' : '') + (o.chev === false ? '' : STG_CHEV);
+    var cls = 'srow' + (o.red ? ' red' : '');
+    if (o.href) { return '<a class="' + cls + '" href="' + esc(o.href) + '" target="_blank" rel="noopener">' + inner + '</a>'; }
+    return '<button type="button" class="' + cls + '"' + (o.id ? ' id="' + o.id + '"' : '') + '>' + inner + '</button>';
+  }
+  function stgLegal(file, key, icon) {
+    return stgRow({ href: lang === 'ar' ? file.replace('.html', '-ar.html') : file, icon: icon, label: t(key) });
+  }
+
   async function viewProfile() {
     ensureProfileStyles();
     page('profile', t('nav.profile'), spinnerHtml());
@@ -130,7 +182,7 @@
     var um = (state.user && state.user.user_metadata) || {};
     var avatar = um.avatar_url || um.picture || pr.avatar_url || '';
 
-    var gridHtml = listings.length ? '<div class="pfgrid">' + listings.map(function (l) {
+        var gridHtml = listings.length ? '<div class="pfgrid">' + listings.map(function (l) {
       var img = pfImg(l);
       return '<div class="pfcell" data-ml="' + esc(l.id) + '" role="button" aria-label="' + esc(l.title) + '">' +
         (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : esc(String(l.title || '?').charAt(0).toUpperCase())) +
@@ -140,9 +192,10 @@
       '<p class="muted">' + esc(t('p.none')) + '</p>' +
       '<button class="btn small" data-go="create">' + esc(tf('top.add', 'List a place', 'إضافة إعلان')) + '</button></div>';
 
-    var blockedHtml = (blocked && blocked.length) ? blocked.map(function (u) {
-      return '<div class="card spread"><span>' + esc(u.full_name) + '</span><button class="btn small ghost" data-ub="' + esc(u.user_id) + '">' + esc(t('p.unblock')) + '</button></div>';
-    }).join('') : '<p class="muted">' + esc(t('p.none')) + '</p>';
+    var blockedHtml = (blocked && blocked.length) ? '<div class="sgroup">' + blocked.map(function (u) {
+      return '<div class="srow">' + stgIcon('ban') + '<span class="slab">' + esc(u.full_name) + '</span><button type="button" class="btn small ghost" data-ub="' + esc(u.user_id) + '">' + esc(t('p.unblock')) + '</button></div>';
+    }).join('') + '</div>' : '<div class="sgroup"><div class="srow"><span class="slab sval">' + esc(t('p.none')) + '</span></div></div>';
+    var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
 
     var gridIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
     var setIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
@@ -169,13 +222,23 @@
       '</div>' +
       '<div class="pfpane' + (pfTab === 'grid' ? ' on' : '') + '" data-pfpane="grid">' + gridHtml + '</div>' +
       '<div class="pfpane' + (pfTab === 'set' ? ' on' : '') + '" data-pfpane="set">' +
-      '<div class="card spread"><span>' + esc(t('p.language')) + '</span><button class="btn small ghost" id="lang">' + (lang === 'ar' ? 'English' : 'العربية') + '</button></div>' +
-      '<div class="card spread"><span>' + esc(t('p.theme')) + '</span>' + themeButtonHtml('themeBtn') + '</div>' +
-      legalLinksHtml() +
-      '<h2>' + esc(t('p.blocked')) + '</h2>' + blockedHtml +
-      '<div class="sp"></div>' + (state.isAdmin ? '<button class="btn warn" id="adm" style="width:100%">' + esc(t('p.admin')) + '</button><div class="sp"></div>' : '') +
-      '<button class="btn danger" id="del" style="width:100%">' + esc(t('p.delete')) + '</button><div class="sp"></div>' +
-      '<button class="btn ghost" id="out" style="width:100%">' + esc(t('p.logout')) + '</button></div>');
+      '<div class="shead">' + esc(tf('p.prefs', 'Preferences', 'التفضيلات')) + '</div>' +
+      '<div class="sgroup">' +
+      stgRow({ id: 'lang', icon: 'globe', label: t('p.language'), value: lang === 'ar' ? 'العربية' : 'English' }) +
+      stgRow({ id: 'themeBtn', icon: 'sun', label: t('p.theme'), value: isDark ? tf('p.dark', 'Dark', 'داكن') : tf('p.light', 'Light', 'فاتح') }) +
+      '</div>' +
+      '<div class="shead">' + esc(t('p.legal')) + '</div>' +
+      '<div class="sgroup">' +
+      stgLegal('terms.html', 'auth.terms', 'doc') + stgLegal('privacy.html', 'auth.privacy', 'shield') +
+      stgLegal('refund.html', 'auth.refund', 'receipt') + stgLegal('guidelines.html', 'auth.guidelines', 'users') +
+      '</div>' +
+      '<div class="shead">' + esc(t('p.blocked')) + '</div>' + blockedHtml +
+      '<div class="shead">' + esc(tf('p.account', 'Account', 'الحساب')) + '</div>' +
+      '<div class="sgroup">' +
+      (state.isAdmin ? stgRow({ id: 'adm', icon: 'admin', label: t('p.admin') }) : '') +
+      stgRow({ id: 'out', icon: 'out', label: t('p.logout'), chev: false }) +
+      stgRow({ id: 'del', icon: 'trash', label: t('p.delete'), red: true, chev: false }) +
+      '</div></div>');
 
     $$('[data-pftab]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -236,7 +299,6 @@
       var until = await guard(function () { return rpc('buy_verified_badge'); });
       if (until) { state.profile.verified_until = until; state.cache = {}; toast(t('l.verified')); viewProfile(); }
     });
-
     $$('[data-ml]').forEach(function (c) {
       c.addEventListener('click', async function () {
         try {
@@ -278,6 +340,7 @@
     var box = $('#ab');
     var none = '<p class="muted">' + esc(t('a.none')) + '</p>';
 
+                         
     if (tab === 'disputes') {
       var d = await guard(function () { return rpc('admin_list_disputes'); });
       if (!d) { return; }
@@ -400,4 +463,4 @@
 
   boot();
 // END OF FILE app_views2.js
-                                                                     
+            
