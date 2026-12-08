@@ -161,7 +161,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
   }
 
   async function refreshRequestBadge() {
-    state.pendingAt = Date.now();
+          state.pendingAt = Date.now();
     try { setRequestBadge(Number(await rpc('pending_request_count')) || 0); } catch (e) { /* the badge is optional */ }
   }
 
@@ -272,7 +272,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       try {
         if (signup) {
           var name = $('#name').value.trim();
-          var phone = $('#phone').value.replace(/[\s()-]/g, '');
+                    var phone = $('#phone').value.replace(/[\s()-]/g, '');
           if (name.length < 2 || name.length > 60 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[0-9]{7,15}$/.test(phone) || pass.length < 6) {
             toast(t('auth.invalid')); btn.disabled = false; return;
           }
@@ -342,13 +342,64 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       (postedDate(l.created_at) ? '<span class="muted dt">' + icon('calendar') + postedDate(l.created_at) + '</span>' : '') + '</div></div>';
   }
 
+  /* ---------- Filter sheet (Explore) ---------- */
+  function ensureFilterStyles() {
+    if (document.getElementById('filterStyles')) { return; }
+    var st = document.createElement('style');
+    st.id = 'filterStyles';
+    st.textContent = [
+      '.fbtn{position:relative;flex:0 0 auto;width:48px;height:48px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}',
+      '.fbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}',
+      '.fbadge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--accent2);color:var(--on-accent2);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}',
+      '.fsheet{position:fixed;inset:0;z-index:30;pointer-events:none}',
+      '.fsheet.open{pointer-events:auto}',
+      '.fscrim{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s}',
+      '.fsheet.open .fscrim{opacity:.55}',
+      '.fpanel{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow-y:auto;box-sizing:border-box;background:var(--card);border-top:1px solid var(--border);border-radius:28px 28px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.4)}',
+      '.fsheet.open .fpanel{transform:translateY(0)}',
+      '.fgrab{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 14px}',
+      '.fhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}',
+      '.fhead b{font-size:20px}',
+      '.flink{background:none;border:0;color:var(--accent2);font-weight:700;font-size:15px;padding:8px;cursor:pointer;font-family:inherit}',
+      '.flabel{margin-top:14px;font-size:13px;color:var(--muted)}',
+      '.fpanel .chips{flex-wrap:wrap;overflow:visible}',
+      '.fpanel .card{margin:8px 0}',
+      '.fdone{width:100%;margin-top:18px;height:52px;border-radius:16px;font-size:16px}',
+      '@media (prefers-reduced-motion:reduce){.fpanel,.fscrim{transition:none}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  var FILTER_OPEN = false;
+  var FILTER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
+  function filterCount(f) { return (f.city ? 1 : 0) + (f.period ? 1 : 0) + (f.min != null || f.max != null ? 1 : 0) + (f.liked ? 1 : 0); }
   async function viewExplore() {
     var f = state.filters;
+    ensureFilterStyles();
+    var fAr = (typeof lang !== 'undefined' && lang === 'ar');
+    var fCount = filterCount(f);
     page('explore', t('nav.explore'),
-      '<div class="searchbar"><input id="q" type="search" placeholder="' + esc(t('explore.search')) + '" value="' + esc(f.search) + '"><button class="btn small" id="qgo">' + esc(t('explore.go')) + '</button></div>' +
-      '<div class="chips" id="chips"></div><div class="chips" id="periods"></div><div id="range"></div>' +
+      '<div class="searchbar"><input id="q" type="search" placeholder="' + esc(t('explore.search')) + '" value="' + esc(f.search) + '"><button class="btn small" id="qgo">' + esc(t('explore.go')) + '</button>' +
+      '<button class="fbtn" id="fbtn" type="button" aria-label="' + esc(fAr ? 'تصفية' : 'Filters') + '">' + FILTER_ICON + (fCount ? '<span class="fbadge">' + fCount + '</span>' : '') + '</button></div>' +
       '<div id="list">' + spinnerHtml() + '</div>' +
+      '<div class="fsheet' + (FILTER_OPEN ? ' open' : '') + '" id="fsheet"><div class="fscrim" id="fscrim"></div><div class="fpanel"><div class="fgrab"></div>' +
+      '<div class="fhead"><b>' + esc(fAr ? 'تصفية' : 'Filters') + '</b><button class="flink" id="fclear" type="button">' + esc(fAr ? 'مسح' : 'Clear') + '</button></div>' +
+      '<div class="flabel">' + esc(fAr ? 'المدينة' : 'City') + '</div><div class="chips" id="chips"></div>' +
+      '<div class="flabel">' + esc(fAr ? 'مدة الإيجار' : 'Rent period') + '</div><div class="chips" id="periods"></div><div id="range"></div>' +
+      '<button class="btn fdone" id="fdone" type="button">' + esc(fAr ? 'عرض النتائج' : 'Show results') + '</button></div></div>' +
       '');
+
+    function setSheet(open) {
+      FILTER_OPEN = open;
+      var sh = $('#fsheet');
+      if (sh) { sh.classList.toggle('open', open); }
+    }
+    $('#fbtn').addEventListener('click', function () { setSheet(true); });
+    $('#fscrim').addEventListener('click', function () { setSheet(false); });
+    $('#fdone').addEventListener('click', function () { setSheet(false); });
+    $('#fclear').addEventListener('click', function () {
+      state.filters = { city: '', period: '', min: null, max: null, search: f.search, liked: false };
+      viewExplore();
+    });
 
     function runSearch() { f.search = $('#q').value.trim(); viewExplore(); }
     $('#qgo').addEventListener('click', runSearch);
@@ -415,6 +466,8 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
         el.className = '';
         var filtered = !!(f.search || f.city || f.period || f.min != null || f.max != null || f.liked);
         el.innerHTML = rows.length ? rows.map(cardHtml).join('') : emptyHtml(filtered);
+        var fd = $('#fdone');
+        if (fd) { fd.textContent = rows.length === 1 ? (fAr ? 'عرض إعلان واحد' : 'Show 1 place') : (fAr ? 'عرض ' + rows.length + ' إعلانات' : 'Show ' + rows.length + ' places'); }
         var cf = $('#clearf');
         if (cf) { cf.addEventListener('click', function () { state.filters = { city: '', period: '', min: null, max: null, search: '', liked: false }; viewExplore(); }); }
         bindHearts(el);
@@ -427,4 +480,5 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
   }
 // END OF FILE app_core.js
 
-              
+
+      
