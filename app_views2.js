@@ -85,7 +85,7 @@
       '.slab.sval{flex:1;font-size:16px}',
       '.schev{flex:0 0 auto;width:18px;height:18px;color:var(--muted);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}',
       '.srow.red,.srow.red .sico{color:var(--danger)}'
-    ].join('');
+          ].join('');
     document.head.appendChild(st);
   }
 
@@ -195,7 +195,7 @@
     var blockedHtml = (blocked && blocked.length) ? '<div class="sgroup">' + blocked.map(function (u) {
       return '<div class="srow">' + stgIcon('ban') + '<span class="slab">' + esc(u.full_name) + '</span><button type="button" class="btn small ghost" data-ub="' + esc(u.user_id) + '">' + esc(t('p.unblock')) + '</button></div>';
     }).join('') + '</div>' : '<div class="sgroup"><div class="srow"><span class="slab sval">' + esc(t('p.none')) + '</span></div></div>';
-    var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+          var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
 
     var gridIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
     var setIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
@@ -288,7 +288,7 @@
       af.addEventListener('click', async function () {
         var v = window.prompt(t('w.addPrompt'));
         if (v === null) { return; }
-        var cents = Math.round(parseFloat(v) * 100);
+                var cents = Math.round(parseFloat(v) * 100);
         if (!(cents > 0)) { toast(t('err.INVALID_AMOUNT')); return; }
         var ok = await guard(function () { return rpc('add_funds', { p_amount_cents: cents }); });
         if (ok !== null) { viewProfile(); }
@@ -391,7 +391,7 @@
       if (!dl) { return; }
       box.innerHTML = dl.length ? dl.map(function (x) {
         return '<div class="card"><b>' + esc(x.full_name) + '</b> <span class="badge ' + (x.status === 'PENDING' ? '' : 'off') + '">' + esc(x.status) + '</span><div class="muted">' + esc(x.email) + ' · ' + esc(x.phone) + '</div>' +
-          (x.status === 'PENDING' ? '<button class="btn small" data-dn="' + esc(x.id) + '">' + esc(t('a.done')) + '</button>' : '') + '</div>';
+                      (x.status === 'PENDING' ? '<button class="btn small" data-dn="' + esc(x.id) + '">' + esc(t('a.done')) + '</button>' : '') + '</div>';
       }).join('') : none;
       $$('[data-dn]').forEach(function (b) {
         b.addEventListener('click', async function () {
@@ -463,7 +463,7 @@
 
   boot();
 // END OF FILE app_views2.js
-            
+
 /* Luplex polish: fonts, photo-first cards, sticky booking bar, motion.
    Load AFTER app_views2.js. Safe to remove: the app works without it. */
 (function () {
@@ -506,12 +506,28 @@
 
     /* sticky booking bar */
     '.stickybook{position:fixed;left:0;right:0;z-index:4;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--card);border-top:1px solid var(--border);transform:translateY(0);transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .2s}',
-    '.stickybook.hide{transform:translateY(120%);opacity:0;pointer-events:none}',
+        '.stickybook.hide{transform:translateY(120%);opacity:0;pointer-events:none}',
     '.stickybook .sbp{font-family:"Newsreader",Georgia,serif;font-weight:700;font-size:22px;line-height:1.1;direction:ltr}',
     '.stickybook .sbp small{display:block;font:400 12px Inter,system-ui,sans-serif;color:var(--muted);margin-top:2px}',
     '[dir=rtl] .stickybook .sbp,[dir=rtl] .stickybook .sbp small{font-family:Cairo,system-ui,sans-serif}',
     '.stickybook button{border:0;border-radius:16px;background:var(--accent2);color:var(--on-accent2);font:700 16px/1 inherit;font-family:inherit;height:52px;padding:0 24px;cursor:pointer}',
     'body.hasSticky #app{padding-bottom:84px}',
+
+
+    /* buttons use the app font (some phones default buttons to a serif system font) */
+    'button,input,select,textarea{font-family:inherit}',
+    /* no browser pull-to-refresh / overscroll glow */
+    'html,body{overscroll-behavior-y:none}',
+
+    /* icon-only bottom bar, Instagram style */
+    'nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border)}',
+    'nav button[data-nav]{width:64px;height:48px;padding:0;gap:0;justify-content:center;border-radius:24px;color:var(--text)}',
+    'nav button[data-nav] span:not(.navbadge){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+    'nav button[data-nav] .ic,nav button[data-nav] svg{width:28px;height:28px}',
+    'nav button[data-nav] svg{stroke-width:1.8;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}',
+    'nav button[data-nav].on{color:var(--accent2)}',
+    'nav button[data-nav].on svg{stroke-width:2.2;fill:currentColor;fill-opacity:.28;transform:scale(1.06)}',
+    'nav button[data-nav] .navbadge{top:4px;left:calc(50% + 4px)}',
 
     /* motion */
     '.btn,.chip,nav button,.heart,.topbtn,.stickybook button{transition:transform .15s ease,background-color .2s,border-color .2s,color .2s}',
@@ -623,3 +639,4 @@
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();
+        
