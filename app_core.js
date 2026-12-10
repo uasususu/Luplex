@@ -316,7 +316,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       { p_city: f.city || null, p_period: f.period || null, p_min_cents: f.min, p_max_cents: f.max, p_search: f.search || null, p_only_liked: f.liked === true },
       { p_city: f.city || f.search || null, p_period: f.period || null, p_min_cents: f.min, p_max_cents: f.max },
       { p_city: f.city || f.search || null }
-    ];
+                            ];
     var res = null;
     for (var i = 0; i < attempts.length; i++) {
       res = await state.sb.rpc('list_listings', attempts[i]);
@@ -355,9 +355,8 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '.fsheet.open{pointer-events:auto}',
       '.fscrim{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s}',
       '.fsheet.open .fscrim{opacity:.55}',
-      '.fpanel{overscroll-behavior:contain;position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow-y:auto;box-sizing:border-box;background:var(--card);border-top:1px solid var(--border);border-radius:28px 28px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.4)}',
+      '.fpanel{overscroll-behavior:contain;will-change:transform;position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow-y:auto;box-sizing:border-box;background:var(--card);border-top:1px solid var(--border);border-radius:28px 28px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.4)}',
       '.fsheet.open .fpanel{transform:translateY(0)}',
-      '.fgrab,.fhead{touch-action:none}',
       '.fgrab{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 14px}',
       '.fhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}',
       '.fhead b{font-size:20px}',
@@ -371,6 +370,9 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     document.head.appendChild(st);
   }
   var FILTER_OPEN = false;
+  var EXP = { cities: null, at: 0, ranges: {} };
+  function resetExploreCache() { EXP.cities = null; EXP.ranges = {}; }
+  window.resetExploreCache = resetExploreCache;
   var FILTER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
   function filterCount(f) { return (f.city ? 1 : 0) + (f.period ? 1 : 0) + (f.min != null || f.max != null ? 1 : 0) + (f.liked ? 1 : 0); }
 
@@ -390,118 +392,192 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '<button class="btn fdone" id="fdone" type="button">' + esc(fAr ? 'عرض النتائج' : 'Show results') + '</button></div></div>' +
       '');
 
+    var sheet = $('#fsheet'), panel = $('#fsheet .fpanel'), scrim = $('#fscrim');
     function setSheet(open) {
       FILTER_OPEN = open;
-      var sh = $('#fsheet');
-      if (sh) { sh.classList.toggle('open', open); }
+      if (sheet) { sheet.classList.toggle('open', open); }
+    }
+    function updateBadge() {
+      var btn = $('#fbtn');
+      if (!btn) { return; }
+      var n = filterCount(f), old = btn.querySelector('.fbadge');
+      if (old) { old.parentNode.removeChild(old); }
+      if (n) { btn.insertAdjacentHTML('beforeend', '<span class="fbadge">' + n + '</span>'); }
     }
     $('#fbtn').addEventListener('click', function () { setSheet(true); });
-    (function () {
-      var panel = $('#fsheet .fpanel'), startY = null, dy = 0;
-      if (!panel) { return; }
-      [$('#fsheet .fgrab'), $('#fsheet .fhead')].forEach(function (h) {
-        if (!h) { return; }
-        h.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; dy = 0; panel.style.transition = 'none'; }, { passive: true });
-        h.addEventListener('touchmove', function (e) {
-          if (startY === null) { return; }
-          dy = Math.max(0, e.touches[0].clientY - startY);
-          panel.style.transform = 'translateY(' + dy + 'px)';
-          e.preventDefault();
-        }, { passive: false });
-        var end = function () {
-          if (startY === null) { return; }
-          startY = null; panel.style.transition = ''; panel.style.transform = '';
-          if (dy > 90) { setSheet(false); }
-        };
-        h.addEventListener('touchend', end);
-        h.addEventListener('touchcancel', end);
-      });
-    })();
-    $('#fscrim').addEventListener('click', function () { setSheet(false); });
+    scrim.addEventListener('click', function () { setSheet(false); });
     $('#fdone').addEventListener('click', function () { setSheet(false); });
-    $('#fclear').addEventListener('click', function () {
-      state.filters = { city: '', period: '', min: null, max: null, search: f.search, liked: false };
-      viewExplore();
+
+    /* Drag the sheet down from anywhere (like Instagram): it follows the finger, then slides away or springs back. */
+    (function () {
+      var sx = 0, sy = 0, dy = 0, drag = false, active = false, lastY = 0, lastT = 0, vel = 0, raf = 0;
+      function paint() {
+        raf = 0;
+        panel.style.transform = 'translate3d(0,' + dy + 'px,0)';
+        scrim.style.opacity = String(0.55 * Math.max(0, 1 - dy / Math.max(1, panel.offsetHeight)));
+      }
+      panel.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1 || e.target.closest('input[type=range]')) { active = false; return; }
+        active = true; drag = false; dy = 0; vel = 0;
+        sx = e.touches[0].clientX; sy = lastY = e.touches[0].clientY; lastT = e.timeStamp;
+      }, { passive: true });
+      panel.addEventListener('touchmove', function (e) {
+        if (!active) { return; }
+        var x = e.touches[0].clientX, y = e.touches[0].clientY, d = y - sy;
+        if (!drag) {
+          if (Math.abs(d) < 6 && Math.abs(x - sx) < 6) { return; }
+                    if (d > 0 && panel.scrollTop <= 0 && Math.abs(d) > Math.abs(x - sx)) { drag = true; panel.style.transition = 'none'; scrim.style.transition = 'none'; }
+          else { active = false; return; }
+        }
+        var dt = e.timeStamp - lastT;
+        if (dt > 0) { vel = (y - lastY) / dt; }
+        lastY = y; lastT = e.timeStamp;
+        dy = Math.max(0, d);
+        if (!raf) { raf = requestAnimationFrame(paint); }
+        e.preventDefault();
+      }, { passive: false });
+      function finish() {
+        if (!active || !drag) { active = false; return; }
+        active = false; drag = false;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        var close = dy > 110 || vel > 0.5;
+        panel.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+        scrim.style.transition = 'opacity .22s';
+        if (close) {
+          panel.style.transform = 'translate3d(0,100%,0)';
+          scrim.style.opacity = '0';
+          setTimeout(function () {
+            panel.style.transition = 'none'; scrim.style.transition = 'none';
+            setSheet(false);
+            panel.style.transform = ''; scrim.style.opacity = '';
+            panel.getBoundingClientRect();
+            panel.style.transition = ''; scrim.style.transition = '';
+          }, 230);
+        } else {
+          panel.style.transform = 'translate3d(0,0,0)';
+          scrim.style.opacity = '';
+          setTimeout(function () { panel.style.transition = ''; scrim.style.transition = ''; panel.style.transform = ''; }, 240);
+        }
+      }
+      panel.addEventListener('touchend', finish);
+      panel.addEventListener('touchcancel', finish);
+    })();
+
+    /* ---- filters update in place: no page rebuild, cached lookups, old results stay visible while loading ---- */
+    var seq = 0;
+    function paintPeriods() {
+      var periods = [['', t('explore.all')], ['NIGHT', t('tab.NIGHT')], ['MONTH', t('tab.MONTH')], ['YEAR', t('tab.YEAR')]];
+      $('#periods').innerHTML = periods.map(function (p) {
+        return '<button class="chip ' + (f.period === p[0] ? 'on' : '') + '" data-p="' + p[0] + '">' + esc(p[1]) + '</button>';
+      }).join('') + '<button class="chip ' + (f.liked ? 'on' : '') + '" id="savedChip">' + icon('heart') + esc(t('explore.saved')) + '</button>';
+    }
+    function paintCities(cities) {
+      $('#chips').innerHTML = '<button class="chip ' + (f.city === '' ? 'on' : '') + '" data-c="">' + esc(t('explore.all')) + '</button>' +
+        (cities || []).map(function (c) {
+          return '<button class="chip ' + (f.city.toLowerCase() === c.city.toLowerCase() ? 'on' : '') + '" data-c="' + esc(c.city) + '">' + esc(cityLabel(c.city)) + ' (' + c.listing_count + ')</button>';
+        }).join('');
+    }
+    async function getCities() {
+      if (EXP.cities && Date.now() - EXP.at < 60000) { return EXP.cities; }
+      var c = await rpc('list_cities');
+      EXP.cities = c || []; EXP.at = Date.now();
+      return EXP.cities;
+    }
+    async function getRange(period) {
+      var k = period || '', hit = EXP.ranges[k];
+      if (hit && Date.now() - hit.at < 60000) { return hit.v; }
+      var pr = await rpc('price_range', { p_period: period || null });
+      var v = (pr && pr[0]) || null;
+      EXP.ranges[k] = { v: v, at: Date.now() };
+      return v;
+    }
+    async function paintRange() {
+      var box = $('#range');
+      if (!box) { return; }
+      try {
+        var r = await getRange(f.period);
+        if (!$('#range')) { return; }
+        if (!(r && r.min_cents !== null && r.max_cents !== null && r.max_cents > r.min_cents)) { box.innerHTML = ''; return; }
+        var lo = Math.floor(r.min_cents / 100), hi = Math.ceil(r.max_cents / 100);
+        var curMin = f.min === null ? lo : Math.max(lo, Math.floor(f.min / 100));
+        var curMax = f.max === null ? hi : Math.min(hi, Math.ceil(f.max / 100));
+        var step = Math.max(1, Math.round((hi - lo) / 100));
+        box.innerHTML = '<div class="card"><div class="spread"><b>' + esc(t('explore.price')) + '</b><span class="muted" id="rl"></span></div>' +
+          '<div class="range2"><input type="range" id="rmin" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + curMin + '"><input type="range" id="rmax" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + curMax + '"></div></div>';
+        var label = function () {
+          var a = Number($('#rmin').value), b = Number($('#rmax').value);
+          $('#rl').textContent = Math.min(a, b) + ' – ' + Math.max(a, b) + ' ' + t('currency');
+        };
+        label();
+        $('#rmin').addEventListener('input', label);
+        $('#rmax').addEventListener('input', label);
+        var apply = function () {
+          var a = Number($('#rmin').value), b = Number($('#rmax').value);
+          f.min = Math.min(a, b) * 100; f.max = Math.max(a, b) * 100;
+          updateBadge(); loadList();
+        };
+        $('#rmin').addEventListener('change', apply);
+        $('#rmax').addEventListener('change', apply);
+      } catch (e) { box.innerHTML = ''; }
+    }
+
+    sheet.addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('[data-c],[data-p],#savedChip,#fclear') : null;
+      if (!c) { return; }
+      if (c.id === 'fclear') {
+        f.city = ''; f.period = ''; f.min = null; f.max = null; f.liked = false;
+        paintPeriods(); paintCities(EXP.cities); paintRange();
+      } else if (c.id === 'savedChip') {
+        f.liked = !f.liked; paintPeriods();
+      } else if (c.hasAttribute('data-p')) {
+        f.period = c.getAttribute('data-p'); f.min = null; f.max = null;
+        paintPeriods(); paintRange();
+      } else {
+        f.city = c.getAttribute('data-c'); paintCities(EXP.cities);
+      }
+      updateBadge();
+      loadList();
     });
 
-    function runSearch() { f.search = $('#q').value.trim(); viewExplore(); }
+    function runSearch() { f.search = $('#q').value.trim(); loadList(); }
     $('#qgo').addEventListener('click', runSearch);
     $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { runSearch(); } });
 
-    var periods = [['', t('explore.all')], ['NIGHT', t('tab.NIGHT')], ['MONTH', t('tab.MONTH')], ['YEAR', t('tab.YEAR')]];
-    $('#periods').innerHTML = periods.map(function (p) {
-      return '<button class="chip ' + (f.period === p[0] ? 'on' : '') + '" data-p="' + p[0] + '">' + esc(p[1]) + '</button>';
-    }).join('');
-    $$('[data-p]').forEach(function (b) {
-      b.addEventListener('click', function () { f.period = b.getAttribute('data-p'); f.min = null; f.max = null; viewExplore(); });
-    });
-
-    $('#periods').insertAdjacentHTML('beforeend', '<button class="chip ' + (f.liked ? 'on' : '') + '" id="savedChip">' + icon('heart') + esc(t('explore.saved')) + '</button>');
-    $('#savedChip').addEventListener('click', function () { f.liked = !f.liked; viewExplore(); });
-
+    paintPeriods();
+    if (EXP.cities) { paintCities(EXP.cities); }
     guard(async function () {
-      try {
-        var cities = await rpc('list_cities');
-        $('#chips').innerHTML = '<button class="chip ' + (f.city === '' ? 'on' : '') + '" data-c="">' + esc(t('explore.all')) + '</button>' +
-          (cities || []).map(function (c) {
-            return '<button class="chip ' + (f.city.toLowerCase() === c.city.toLowerCase() ? 'on' : '') + '" data-c="' + esc(c.city) + '">' + esc(cityLabel(c.city)) + ' (' + c.listing_count + ')</button>';
-          }).join('');
-        $$('[data-c]').forEach(function (b) {
-          b.addEventListener('click', function () { f.city = b.getAttribute('data-c'); viewExplore(); });
-        });
-      } catch (e) { $('#chips').innerHTML = ''; }
-
-      try {
-        var pr = await rpc('price_range', { p_period: f.period || null });
-        var r = pr && pr[0];
-        if (r && r.min_cents !== null && r.max_cents !== null && r.max_cents > r.min_cents) {
-          var lo = Math.floor(r.min_cents / 100), hi = Math.ceil(r.max_cents / 100);
-          var curMin = f.min === null ? lo : Math.max(lo, Math.floor(f.min / 100));
-          var curMax = f.max === null ? hi : Math.min(hi, Math.ceil(f.max / 100));
-          var step = Math.max(1, Math.round((hi - lo) / 100));
-          $('#range').innerHTML = '<div class="card"><div class="spread"><b>' + esc(t('explore.price')) + '</b><span class="muted" id="rl"></span></div>' +
-            '<div class="range2"><input type="range" id="rmin" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + curMin + '"><input type="range" id="rmax" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + curMax + '"></div></div>';
-          var label = function () {
-            var a = Number($('#rmin').value), b = Number($('#rmax').value);
-            $('#rl').textContent = Math.min(a, b) + ' – ' + Math.max(a, b) + ' ' + t('currency');
-          };
-          label();
-          $('#rmin').addEventListener('input', label);
-          $('#rmax').addEventListener('input', label);
-          var apply = function () {
-            var a = Number($('#rmin').value), b = Number($('#rmax').value);
-            f.min = Math.min(a, b) * 100; f.max = Math.max(a, b) * 100;
-            loadList();
-          };
-          $('#rmin').addEventListener('change', apply);
-          $('#rmax').addEventListener('change', apply);
-        }
-      } catch (e) { $('#range').innerHTML = ''; }
-
-      await loadList();
+      var listP = loadList();
+      try { paintCities(await getCities()); } catch (e) { $('#chips').innerHTML = ''; }
+      paintRange();
+      await listP;
     });
 
     async function loadList() {
-      await guard(async function () {
-        var rows = await fetchListings(f);
-        var el = $('#list');
-        if (!el) { return; }
-        el.className = '';
-        var filtered = !!(f.search || f.city || f.period || f.min != null || f.max != null || f.liked);
-        el.innerHTML = rows.length ? rows.map(cardHtml).join('') : emptyHtml(filtered);
-        var fd = $('#fdone');
-        if (fd) { fd.textContent = rows.length === 1 ? (fAr ? 'عرض إعلان واحد' : 'Show 1 place') : (fAr ? 'عرض ' + rows.length + ' إعلانات' : 'Show ' + rows.length + ' places'); }
-        var cf = $('#clearf');
-        if (cf) { cf.addEventListener('click', function () { state.filters = { city: '', period: '', min: null, max: null, search: '', liked: false }; viewExplore(); }); }
-        bindHearts(el);
-        bindSlides(el);
-        $$('.listing', el).forEach(function (c) {
-          c.addEventListener('click', function () { go('listing', { id: c.getAttribute('data-id') }); });
-        });
+      var my = ++seq;
+      var el0 = $('#list');
+      if (el0 && el0.children.length && !el0.querySelector('.spin-wrap')) { el0.style.opacity = '.45'; el0.style.transition = 'opacity .15s'; }
+      var rows;
+      try { rows = await fetchListings(f); }
+      catch (error) { if (my === seq) { toast(errMsg(error)); var e1 = $('#list'); if (e1) { e1.style.opacity = ''; } } return; }
+      if (my !== seq) { return; }
+      var el = $('#list');
+      if (!el) { return; }
+      el.className = ''; el.style.opacity = '';
+      var filtered = !!(f.search || f.city || f.period || f.min != null || f.max != null || f.liked);
+      el.innerHTML = rows.length ? rows.map(cardHtml).join('') : emptyHtml(filtered);
+      var fd = $('#fdone');
+      if (fd) { fd.textContent = rows.length === 1 ? (fAr ? 'عرض إعلان واحد' : 'Show 1 place') : (fAr ? 'عرض ' + rows.length + ' إعلانات' : 'Show ' + rows.length + ' places'); }
+      var cf = $('#clearf');
+      if (cf) { cf.addEventListener('click', function () { f.city = ''; f.period = ''; f.min = null; f.max = null; f.liked = false; f.search = ''; var q = $('#q'); if (q) { q.value = ''; } paintPeriods(); paintCities(EXP.cities); paintRange(); updateBadge(); loadList(); }); }
+      bindHearts(el);
+      bindSlides(el);
+      $$('.listing', el).forEach(function (c) {
+        c.addEventListener('click', function () { go('listing', { id: c.getAttribute('data-id') }); });
       });
     }
   }
 // END OF FILE app_core.js
 
 
-      
+
+              
