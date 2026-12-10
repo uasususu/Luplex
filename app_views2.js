@@ -105,7 +105,7 @@
     return new Promise(function (resolve) {
       var url = URL.createObjectURL(file);
       var img = new Image();
-      img.onload = function () {
+                                                      img.onload = function () {
         URL.revokeObjectURL(url);
         var w = img.naturalWidth, h = img.naturalHeight;
         if (!w || !h) { resolve(null); return; }
@@ -142,6 +142,7 @@
     ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
     admin: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/><path d="M12 8v4M12 15h.01"/>',
     out: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 8l4 4-4 4M20 12H9"/>',
+    bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'
   };
   var STG_CHEV = '<svg class="schev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -169,8 +170,8 @@
     var strikes = null;
     try { strikes = await rpc('get_my_strikes'); } catch (e) { strikes = null; }
     var pr = state.profile || {};
-    var vprice = 40000;
-    try { vprice = Number(await rpc('verified_2m_price')) || 40000; } catch (e) { vprice = 40000; }
+    var vprice = 12000;
+    try { vprice = Number(await rpc('verified_2m_price')) || 12000; } catch (e) { vprice = 12000; }
     var walletBal = 0, tcOn = true;
     try { walletBal = Number(await rpc('get_wallet')) || 0; } catch (e) { walletBal = 0; }
     try { tcOn = (await rpc('test_credits_enabled')) !== false; } catch (e) { tcOn = true; }
@@ -208,14 +209,14 @@
       '<div class="pfstats">' +
       '<div><b>' + listings.length + '</b><span>' + esc(tf('p.listings', 'Listings', 'الإعلانات')) + '</span></div>' +
       '<div><b>' + availN + '</b><span>' + esc(tf('p.available', 'Available', 'متاح')) + '</span></div>' +
-      '<div><b>' + (listings.length - availN) + '</b><span>' + esc(tf('p.rented', 'Rented', 'مؤجر')) + '</span></div>' +
+            '<div><b>' + (listings.length - availN) + '</b><span>' + esc(tf('p.rented', 'Rented', 'مؤجر')) + '</span></div>' +
       '</div></div>' +
       '<div class="pfname"><span>' + esc(nm) + '</span>' + (isVer ? verifiedBadge() : '') + '</div>' +
       (isVer ? '<p class="good pfsub">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
       (strikes ? '<p class="bad pfsub">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') +
       '<div class="card pfwallet"><div><div class="muted">' + esc(t('w.balance')) + '</div><b>' + esc(money(walletBal)) + '</b><div class="pfbeta">' + esc(t('w.beta')) + '</div></div>' +
       (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
-      '<button class="btn ghost" id="buyver" style="width:100%">' + esc(t('l.verified')) + ' · ' + esc(money(vprice)) + ' / 2 ' + esc(t('tab.MONTH')) + '</button>' +
+      '<button class="btn ghost" id="buyver" style="width:100%">' + esc(t('l.verified')) + ' · ' + esc(money(vprice)) + ' / ' + esc(t('tab.MONTH')) + '</button>' +
       '<div class="pftabs">' +
       '<button class="pftab' + (pfTab === 'grid' ? ' on' : '') + '" data-pftab="grid">' + gridIcon + '<span>' + esc(tf('p.listings', 'Listings', 'الإعلانات')) + '</span></button>' +
       '<button class="pftab' + (pfTab === 'set' ? ' on' : '') + '" data-pftab="set">' + setIcon + '<span>' + esc(tf('p.settings', 'Settings', 'الإعدادات')) + '</span></button>' +
@@ -226,6 +227,7 @@
       '<div class="sgroup">' +
       stgRow({ id: 'lang', icon: 'globe', label: t('p.language'), value: lang === 'ar' ? 'العربية' : 'English' }) +
       stgRow({ id: 'themeBtn', icon: 'sun', label: t('p.theme'), value: isDark ? tf('p.dark', 'Dark', 'داكن') : tf('p.light', 'Light', 'فاتح') }) +
+      ((window.Push && Push.available()) ? stgRow({ id: 'pushBtn', icon: 'bell', label: tf('p.notif', 'Notifications', 'الإشعارات'), value: Push.label() }) : '') +
       '</div>' +
       '<div class="shead">' + esc(t('p.legal')) + '</div>' +
       '<div class="sgroup">' +
@@ -283,6 +285,8 @@
     });
     $('#lang').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewProfile(); });
     $('#themeBtn').addEventListener('click', function () { toggleTheme(); viewProfile(); });
+    var pb = $('#pushBtn');
+    if (pb) { pb.addEventListener('click', async function () { await Push.toggle(); viewProfile(); }); }
     var af = $('#addf');
     if (af) {
       af.addEventListener('click', async function () {
@@ -322,7 +326,8 @@
       if (ok) { toast(t('p.deleted')); }
     });
     $('#out').addEventListener('click', async function () {
-      await state.sb.auth.signOut();
+      try { if (window.Push) { await Push.unregister(); } } catch (e) { /* signing out must not fail */ }
+             await state.sb.auth.signOut();
       state.user = null; state.profile = null; state.isAdmin = false; state.cache = {};
       viewAuth('login');
     });
@@ -433,7 +438,7 @@
   }
 
   /* ---------- Offline overlay ---------- */
-  function syncOffline() { document.getElementById('offline').hidden = navigator.onLine; }
+                                function syncOffline() { document.getElementById('offline').hidden = navigator.onLine; }
   window.addEventListener('online', function () { syncOffline(); if (navigator.onLine && state.user) { renderView(); } });
   window.addEventListener('offline', syncOffline);
   document.getElementById('offRetry').addEventListener('click', function () {
@@ -556,7 +561,7 @@
   function enhanceCards(root) {
     var cards = root.querySelectorAll('.card.click');
     for (var i = 0; i < cards.length; i++) {
-      var c = cards[i];
+            var c = cards[i];
       if (c.getAttribute('data-pp')) { continue; }
       var wrap = c.querySelector('.imgwrap');
       var price = c.querySelector('.price');
@@ -640,3 +645,98 @@
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();
         
+
+/* ---------- Pull down anywhere to refresh (Instagram style) ---------- */
+(function () {
+  'use strict';
+  var st = document.createElement('style');
+  st.id = 'ptrStyles';
+  st.textContent = [
+    '.ptr{position:fixed;top:0;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--accent2);display:flex;align-items:center;justify-content:center;z-index:40;pointer-events:none;opacity:0;transform:translate3d(0,-60px,0);will-change:transform,opacity;box-shadow:0 4px 14px rgba(0,0,0,.35)}',
+    '.ptr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+    '.ptr.spin svg{animation:ptrspin .7s linear infinite}',
+    '@keyframes ptrspin{to{transform:rotate(360deg)}}'
+  ].join('');
+  document.head.appendChild(st);
+
+  var ind = null, sx = 0, sy = 0, dist = 0, pulling = false, armed = false, busy = false, raf = 0;
+  var MAX = 90, TRIGGER = 64;
+
+  function ensure() {
+    if (ind) { return ind; }
+    ind = document.createElement('div');
+    ind.className = 'ptr';
+    ind.setAttribute('aria-hidden', 'true');
+    ind.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>';
+    document.body.appendChild(ind);
+    return ind;
+  }
+  function atTop() { var el = document.scrollingElement || document.documentElement; return el.scrollTop <= 0; }
+  function blocked(target) {
+    if (busy || !window.state || !state.user) { return true; }
+    if (state.view && state.view.name === 'chat') { return true; }
+    if (target.closest && target.closest('.fsheet.open,#lb,input[type=range],textarea,.chartsvg,.slides,.lbstrip')) { return true; }
+    return false;
+  }
+  function paint() {
+    raf = 0;
+    if (!ind) { return; }
+    var y = Math.min(MAX, dist * 0.55);
+    ind.style.opacity = String(Math.min(1, y / 40));
+    ind.style.transform = 'translate3d(0,' + (y - 46 + 8) + 'px,0) rotate(' + (y * 4) + 'deg)';
+  }
+  function hide() {
+    if (!ind) { return; }
+    ind.style.transition = 'transform .25s ease, opacity .2s';
+    ind.style.opacity = '0';
+    ind.style.transform = 'translate3d(0,-60px,0)';
+    ind.classList.remove('spin');
+    setTimeout(function () { if (ind) { ind.style.transition = ''; } }, 260);
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    pulling = false; armed = false; dist = 0;
+    if (e.touches.length !== 1 || blocked(e.target) || !atTop()) { return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    pulling = true;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (!pulling) { return; }
+    var d = e.touches[0].clientY - sy;
+    if (d <= 0 || !atTop()) { if (armed) { dist = 0; paint(); } pulling = d > 0 ? pulling : false; if (d <= 0) { armed = false; } return; }
+    if (!armed) {
+      if (Math.abs(e.touches[0].clientX - sx) > d) { pulling = false; return; }
+      if (d < 8) { return; }
+      armed = true; ensure(); ind.style.transition = 'none';
+    }
+    dist = d;
+    if (!raf) { raf = requestAnimationFrame(paint); }
+  }, { passive: true });
+
+  function end() {
+    if (!pulling || !armed) { pulling = false; return; }
+    pulling = false; armed = false;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (dist * 0.55 >= TRIGGER) {
+      busy = true;
+      ind.style.transition = 'transform .2s ease';
+      ind.style.opacity = '1';
+      ind.style.transform = 'translate3d(0,' + (TRIGGER - 38) + 'px,0)';
+      ind.classList.add('spin');
+      try {
+        state.cache = {};
+        if (typeof window.resetExploreCache === 'function') { window.resetExploreCache(); }
+        state.pendingAt = 0;
+        renderView();
+      } catch (e) { /* the page will still hide the spinner */ }
+      setTimeout(function () { busy = false; hide(); }, 700);
+    } else {
+      hide();
+    }
+    dist = 0;
+  }
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', end, { passive: true });
+})();
+    
