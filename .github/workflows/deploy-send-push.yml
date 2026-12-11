@@ -16,7 +16,7 @@ jobs:
         with:
           version: latest
       - name: Deploy the function
-        run: supabase functions deploy send-push --no-verify-jwt --project-ref "$PROJECT_REF"
+        supabase functions deploy send-push --no-verify-jwt --yes --project-ref "$PROJECT_REF"
       - name: Save the secrets
         env:
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
