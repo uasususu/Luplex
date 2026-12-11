@@ -21,7 +21,7 @@ messaging.onBackgroundMessage(function (payload) {
   return self.registration.showNotification(title, {
     body: d.body || '',
     icon: 'notif-icon.png',
-    badge: 'icon-192.png',
+    badge: 'notif-icon.png',
     tag: d.tag || d.nid || undefined,
     data: { url: d.url || './' }
   });
