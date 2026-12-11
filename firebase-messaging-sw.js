@@ -20,7 +20,7 @@ messaging.onBackgroundMessage(function (payload) {
   var title = d.title || 'Luplex';
   return self.registration.showNotification(title, {
     body: d.body || '',
-    icon: 'icon-192.png',
+    icon: 'notif-icon.png',
     badge: 'icon-192.png',
     tag: d.tag || d.nid || undefined,
     data: { url: d.url || './' }
