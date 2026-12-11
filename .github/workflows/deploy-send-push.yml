@@ -21,5 +21,5 @@ jobs:
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
           FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
         run: |
-          supabase secrets set --project-ref "$PROJECT_REF" WEBHOOK_SECRET="$WEBHOOK_SECRET"
-          supabase secrets set --project-ref "$PROJECT_REF" FCM_SERVICE_ACCOUNT="$FCM_SERVICE_ACCOUNT"
+          supabase secrets set --yes --project-ref "$PROJECT_REF" WEBHOOK_SECRET="$WEBHOOK_SECRET"
+supabase secrets set --yes --project-ref "$PROJECT_REF" FCM_SERVICE_ACCOUNT="$FCM_SERVICE_ACCOUNT"
