@@ -105,7 +105,7 @@
       if (!e.data || e.data.type !== 'push-open') { return; }
       try {
         var u = new URL(e.data.url, location.href), v = u.searchParams.get('v');
-        if (v && typeof go === 'function') { go(v, {}); }
+        if (v && typeof go === 'function') { var id1 = u.searchParams.get('id'); go(v, id1 ? { id: id1 } : {}); }
       } catch (err) { /* ignore */ }
     });
   }
@@ -116,10 +116,11 @@
     if (window.state && state.user) {
       clearInterval(timer); Push.sync();
       try {
-        var v = new URLSearchParams(location.search).get('v');
-        if (v && typeof go === 'function') { history.replaceState(null, '', location.pathname); go(v, {}, true); }
+        var qp = new URLSearchParams(location.search), v = qp.get('v'), id2 = qp.get('id');
+        if (v && typeof go === 'function') { history.replaceState(null, '', location.pathname); go(v, id2 ? { id: id2 } : {}, true); }
       } catch (e) { /* ignore */ }
     }
     else if (tries > 30) { clearInterval(timer); }
   }, 1000);
 })();
+           
