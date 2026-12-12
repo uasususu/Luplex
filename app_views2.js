@@ -105,14 +105,14 @@
     return new Promise(function (resolve) {
       var url = URL.createObjectURL(file);
       var img = new Image();
-                                                      img.onload = function () {
+      img.onload = function () {
         URL.revokeObjectURL(url);
         var w = img.naturalWidth, h = img.naturalHeight;
         if (!w || !h) { resolve(null); return; }
         var side = Math.min(w, h);
         var out = Math.min(AVATAR_MAX, side);
         var c = document.createElement('canvas');
-        c.width = out; c.height = out;
+                                                  c.width = out; c.height = out;
         var ctx = c.getContext('2d');
         if (!ctx) { resolve(null); return; }
         ctx.fillStyle = '#ffffff';
@@ -209,13 +209,13 @@
       '<div class="pfstats">' +
       '<div><b>' + listings.length + '</b><span>' + esc(tf('p.listings', 'Listings', 'الإعلانات')) + '</span></div>' +
       '<div><b>' + availN + '</b><span>' + esc(tf('p.available', 'Available', 'متاح')) + '</span></div>' +
-            '<div><b>' + (listings.length - availN) + '</b><span>' + esc(tf('p.rented', 'Rented', 'مؤجر')) + '</span></div>' +
+      '<div><b>' + (listings.length - availN) + '</b><span>' + esc(tf('p.rented', 'Rented', 'مؤجر')) + '</span></div>' +
       '</div></div>' +
       '<div class="pfname"><span>' + esc(nm) + '</span>' + (isVer ? verifiedBadge() : '') + '</div>' +
       (isVer ? '<p class="good pfsub">' + esc(fmtDate(pr.verified_until)) + '</p>' : '') +
       (strikes ? '<p class="bad pfsub">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') +
       '<div class="card pfwallet"><div><div class="muted">' + esc(t('w.balance')) + '</div><b>' + esc(money(walletBal)) + '</b><div class="pfbeta">' + esc(t('w.beta')) + '</div></div>' +
-      (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
+          (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
       '<button class="btn ghost" id="buyver" style="width:100%">' + esc(t('l.verified')) + ' · ' + esc(money(vprice)) + ' / ' + esc(t('tab.MONTH')) + '</button>' +
       '<div class="pftabs">' +
       '<button class="pftab' + (pfTab === 'grid' ? ' on' : '') + '" data-pftab="grid">' + gridIcon + '<span>' + esc(tf('p.listings', 'Listings', 'الإعلانات')) + '</span></button>' +
@@ -286,7 +286,18 @@
     $('#lang').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewProfile(); });
     $('#themeBtn').addEventListener('click', function () { toggleTheme(); viewProfile(); });
     var pb = $('#pushBtn');
-    if (pb) { pb.addEventListener('click', async function () { await Push.toggle(); viewProfile(); }); }
+    if (pb) {
+      if (Push.warm) { Push.warm(); }
+      pb.addEventListener('click', async function () {
+        if (pb.classList.contains('busy')) { return; }
+        pb.classList.add('busy');
+        var sv = pb.querySelector('.sval');
+        if (!sv) { sv = document.createElement('span'); sv.className = 'sval'; pb.insertBefore(sv, pb.querySelector('svg:last-child')); }
+        sv.innerHTML = '<span class="juggle" role="status"><span></span><span></span><span></span></span>';
+        try { await Push.toggle(); } catch (e) { /* toast already shown */ }
+        viewProfile();
+      });
+    }
     var af = $('#addf');
     if (af) {
       af.addEventListener('click', async function () {
@@ -327,7 +338,7 @@
     });
     $('#out').addEventListener('click', async function () {
       try { if (window.Push) { await Push.unregister(); } } catch (e) { /* signing out must not fail */ }
-             await state.sb.auth.signOut();
+      await state.sb.auth.signOut();
       state.user = null; state.profile = null; state.isAdmin = false; state.cache = {};
       viewAuth('login');
     });
@@ -337,7 +348,7 @@
   async function viewAdmin(p) {
     var tab = p.tab || 'disputes';
     var tabs = [['disputes', 'a.disputes'], ['reports', 'a.reports'], ['deletions', 'a.deletions'], ['tools', 'a.tools']];
-    var head = '<div class="chips">' + tabs.map(function (x) {
+              var head = '<div class="chips">' + tabs.map(function (x) {
       return '<button class="chip ' + (tab === x[0] ? 'on' : '') + '" data-t="' + x[0] + '">' + esc(t(x[1])) + '</button>';
     }).join('') + '</div>';
     page('profile', t('p.admin'), head + '<div id="ab">' + spinnerHtml() + '</div>', true);
@@ -438,7 +449,7 @@
   }
 
   /* ---------- Offline overlay ---------- */
-                                function syncOffline() { document.getElementById('offline').hidden = navigator.onLine; }
+  function syncOffline() { document.getElementById('offline').hidden = navigator.onLine; }
   window.addEventListener('online', function () { syncOffline(); if (navigator.onLine && state.user) { renderView(); } });
   window.addEventListener('offline', syncOffline);
   document.getElementById('offRetry').addEventListener('click', function () {
@@ -451,7 +462,7 @@
     applyLang();
     if (window.MutationObserver) {
       new MutationObserver(function () { decorate(); }).observe(app, { childList: true, subtree: true });
-    }
+                                                                                         }
     syncOffline();
     if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.indexOf('PASTE') === 0 || !cfg.SUPABASE_ANON_KEY || cfg.SUPABASE_ANON_KEY.indexOf('PASTE') === 0) {
       app.innerHTML = '<div class="card"><h2>' + esc(cfg.APP_NAME || 'Luplex') + '</h2><p>' + esc(t('setup')) + '</p></div>';
@@ -546,6 +557,16 @@
     '.slides img{transition:opacity .25s}',
     '@keyframes lxfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
     '.card.click:has(.imgwrap){animation:lxfade .35s ease both}',
+    /* custom checkbox */
+    '.switch input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:24px;height:24px;border-radius:8px;border:2px solid var(--border);background:var(--card2);padding:0;margin:0;position:relative;flex:0 0 auto;cursor:pointer;transition:background-color .18s,border-color .18s,transform .12s}',
+    '.switch input[type=checkbox]:active{transform:scale(.9)}',
+    '.switch input[type=checkbox]:checked{background:var(--accent2);border-color:var(--accent2)}',
+    '.switch input[type=checkbox]::after{content:"";position:absolute;left:6px;top:1.5px;width:6px;height:11px;border:solid var(--on-accent2);border-width:0 2.5px 2.5px 0;border-radius:1px;transform:rotate(45deg) scale(0);transition:transform .18s cubic-bezier(.3,1.6,.5,1)}',
+    '.switch input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}',
+    '.switch input[type=checkbox]:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}',
+    /* tiny loader inside a settings row */
+    '.srow.busy{pointer-events:none}',
+    '.srow .sval .juggle{transform:scale(.55);transform-origin:center;margin:-14px -10px}',
     '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'polishStyles'; st.textContent = css;
@@ -554,14 +575,14 @@
   /* ---------- helpers ---------- */
   function tr(key, en, ar) {
     try { if (typeof t === 'function') { var v = t(key); if (v && v !== key) { return v; } } } catch (e) { /* ignore */ }
-    return (document.documentElement.getAttribute('lang') === 'ar') ? ar : en;
+        return (document.documentElement.getAttribute('lang') === 'ar') ? ar : en;
   }
 
   /* price pill on listing cards */
   function enhanceCards(root) {
     var cards = root.querySelectorAll('.card.click');
     for (var i = 0; i < cards.length; i++) {
-            var c = cards[i];
+      var c = cards[i];
       if (c.getAttribute('data-pp')) { continue; }
       var wrap = c.querySelector('.imgwrap');
       var price = c.querySelector('.price');
