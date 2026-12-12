@@ -293,7 +293,7 @@
         pb.classList.add('busy');
         var sv = pb.querySelector('.sval');
         if (!sv) { sv = document.createElement('span'); sv.className = 'sval'; pb.insertBefore(sv, pb.querySelector('svg:last-child')); }
-        sv.innerHTML = '<span class="juggle" role="status"><span></span><span></span><span></span></span>';
+        sv.innerHTML = '<span class="mj" role="status"><i></i><i></i><i></i></span>';
         try { await Push.toggle(); } catch (e) { /* toast already shown */ }
         viewProfile();
       });
@@ -566,7 +566,11 @@
     '.switch input[type=checkbox]:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}',
     /* tiny loader inside a settings row */
     '.srow.busy{pointer-events:none}',
-    '.srow .sval .juggle{transform:scale(.55);transform-origin:center;margin:-14px -10px}',
+        '.sval .mj{display:inline-block;position:relative;width:34px;height:22px;vertical-align:middle}',
+    '.mj i{position:absolute;bottom:2px;left:0;width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:lxmj 1.2s ease-in-out infinite}',
+    '.mj i:nth-child(2){background:var(--text);animation-delay:-.4s}',
+    '.mj i:nth-child(3){background:#d4a24b;animation-delay:-.8s}',
+    '@keyframes lxmj{0%,100%{transform:translate(0,0)}25%{transform:translate(13px,-14px)}50%{transform:translate(26px,0)}75%{transform:translate(13px,-7px)}}',
     '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'polishStyles'; st.textContent = css;
