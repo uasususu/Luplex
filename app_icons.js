@@ -95,7 +95,7 @@ function bindHearts(root) {
       e.stopPropagation();
       e.preventDefault();
       var id = b.getAttribute('data-like');
-      var res = await guard(function () { return rpc('toggle_like', { p_listing_id: id }); });
+           var res = await guard(function () { return rpc('toggle_like', { p_listing_id: id }); });
       if (res === null) { return; }
       b.classList.toggle('on', res === true);
       if (state.cache[id]) { state.cache[id].liked = res === true; }
@@ -128,11 +128,17 @@ function themeButtonHtml(id) {
   return '<button class="btn small ghost" id="' + id + '">' + icon(toLight ? 'sun' : 'moon') + esc(t(toLight ? 'p.light' : 'p.dark')) + '</button>';
 }
 
+function tagLabel(on) {
+  if (on) { return t('f.showTag'); }
+  var s = t('f.hideTag');
+  return s !== 'f.hideTag' ? s : (lang === 'ar' ? 'عدم إظهار شارة «مميّز» للآخرين' : 'Don\'t show the "Featured" tag to others');
+}
+
 function featureHtml(l, price) {
   if (price === null || price === undefined) { return ''; }
   var active = !!l.featured_until;
   var until = active ? '<p class="good dt">' + icon('star') + esc(t('f.until', { d: fmtDate(l.featured_until) })) + '</p>' : '';
-  var toggle = active ? '<label class="switch"><input type="checkbox" id="fvis"' + (l.featured_hidden ? '' : ' checked') + '><span>' + esc(t('f.showTag')) + '</span></label>' : '';
+  var toggle = active ? '<label class="switch"><input type="checkbox" id="fvis"' + (l.featured_hidden ? '' : ' checked') + '><span id="fvislab">' + esc(tagLabel(!l.featured_hidden)) + '</span></label>' : '';
   if (l.status !== 'AVAILABLE') { return (until || toggle) ? '<div class="card">' + until + toggle + '</div>' : ''; }
   var opts = [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
   return '<div class="card"><b>' + esc(t('f.title')) + '</b>' + until + toggle +
@@ -149,6 +155,7 @@ function bindFeature(l, p, price) {
       var ok = await guard(function () { return rpcVoid('set_featured_visibility', { p_listing_id: l.id, p_visible: vis.checked }); });
       if (ok) {
         toast(t(vis.checked ? 'f.tagOn' : 'f.tagOff'));
+        var vl = $('#fvislab'); if (vl) { vl.textContent = tagLabel(vis.checked); }
         if (state.cache[l.id]) { state.cache[l.id].featured_hidden = !vis.checked; }
       } else { vis.checked = !vis.checked; }
     });
@@ -197,4 +204,5 @@ function verifiedBadge() {
 }
 
 // END OF FILE app_icons.js
-                                                                                    
+
+ 
