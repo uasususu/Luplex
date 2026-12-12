@@ -188,7 +188,7 @@ function viewPhone() {
 function decorate() {
   ICON_MAP.forEach(function (m) {
     $$(m[0]).forEach(function (el) {
-      if (el.getAttribute('data-ic')) { return; }
+      if (el.getAttribute('data-ic') || el.querySelector('.sico')) { return; }
       el.setAttribute('data-ic', '1');
       el.insertAdjacentHTML('afterbegin', icon(m[1]));
     });
