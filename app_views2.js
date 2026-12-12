@@ -571,7 +571,7 @@
     '.mj i:nth-child(2){background:var(--text);animation-delay:-.4s}',
     '.mj i:nth-child(3){background:#d4a24b;animation-delay:-.8s}',
     '@keyframes lxmj{0%,100%{transform:translate(0,0)}25%{transform:translate(13px,-14px)}50%{transform:translate(26px,0)}75%{transform:translate(13px,-7px)}}',
-    '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'
+    '[dir=rtl] input[type=date]{direction:ltr;text-align:right;unicode-bidi:isolate}',
   ].join('\n');
   var st = document.createElement('style'); st.id = 'polishStyles'; st.textContent = css;
   document.head.appendChild(st);
