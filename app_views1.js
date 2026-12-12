@@ -337,7 +337,7 @@
     try { contact = await rpc('host_contact', { p_listing_id: l.id }); } catch (e) { contact = []; }
     try { reviews = await rpc('list_reviews', { p_listing_id: l.id }); } catch (e) { reviews = []; }
     var fprice = null;
-    if (mine) { try { fprice = await rpc('featured_week_price'); } catch (e) { fprice = null; } }
+    if (mine) { try { fprice = await rpc('featured_week_price'); } catch (e) { fprice = null; } if (fprice === null || fprice === undefined || isNaN(Number(fprice))) { fprice = 25000; } }
     var contactHtml = contact && contact.length
       ? '<div class="card"><b>' + esc(t('l.contact')) + '</b><p>' + esc(contact[0].full_name) + '</p><p>' + esc(contact[0].email) + '</p><p dir="ltr">' + esc(contact[0].phone) + '</p></div>'
       : '<div class="card muted"><b>' + esc(t('l.contact')) + '</b><br>' + esc(t('l.contactHidden')) + '</div>';
