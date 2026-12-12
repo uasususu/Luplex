@@ -40,11 +40,19 @@
     return loading;
   }
 
+  var swReg = null;
+  function worker() {
+    if (swReg) { return swReg; }
+    swReg = navigator.serviceWorker.register('firebase-messaging-sw.js').then(function (reg) {
+      return navigator.serviceWorker.ready.then(function () { return reg; });
+    });
+    swReg.catch(function () { swReg = null; });
+    return swReg;
+  }
+
   async function getToken() {
-    var m = await sdk();
-    var reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
-    await navigator.serviceWorker.ready;
-    return m.getToken({ vapidKey: cfg.VAPID_KEY, serviceWorkerRegistration: reg });
+    var both = await Promise.all([sdk(), worker()]);
+    return both[0].getToken({ vapidKey: cfg.VAPID_KEY, serviceWorkerRegistration: both[1] });
   }
 
   async function save(token) {
@@ -63,6 +71,7 @@
     },
     enable: async function () {
       if (!supported()) { return false; }
+      Push.warm();
       var perm = await Notification.requestPermission();
       if (perm !== 'granted') { setFlag(false); if (typeof toast === 'function') { toast(ar() ? 'لم يتم السماح بالإشعارات' : 'Notifications were not allowed'); } return false; }
       try {
@@ -82,6 +91,11 @@
       try { await Push.unregister(); } catch (e) { /* ignore */ }
       try { var m = await sdk(); await m.deleteToken(); } catch (e2) { /* ignore */ }
       if (typeof toast === 'function') { toast(ar() ? 'تم إيقاف الإشعارات' : 'Notifications turned off'); }
+    },
+    /* load Firebase and the service worker ahead of time so turning on is fast */
+    warm: function () {
+      if (!supported()) { return; }
+      try { sdk().catch(function () {}); worker().catch(function () {}); } catch (e) { /* ignore */ }
     },
     toggle: async function () { if (Push.isOn()) { await Push.disable(); } else { await Push.enable(); } },
     /* remove this device from the signed-in account (called on sign out) */
@@ -123,4 +137,4 @@
     else if (tries > 30) { clearInterval(timer); }
   }, 1000);
 })();
-           
+       
