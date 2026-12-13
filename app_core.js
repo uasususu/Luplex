@@ -376,7 +376,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
   var FILTER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
                '<div id="abar"><div id="anote"></div><button class="flink" id="amine" type="button" style="margin:0 0 8px">' + esc(fAr ? 'تنبيهاتي' : 'My alerts') + '</button><div id="alist" style="display:none"></div></div>' +
   function filterCount(f) { return (f.city ? 1 : 0) + (f.period ? 1 : 0) + (f.min != null || f.max != null ? 1 : 0) + (f.liked ? 1 : 0); }
-
+               
   async function viewExplore() {
     var f = state.filters;
     ensureFilterStyles();
