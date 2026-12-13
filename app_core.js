@@ -374,6 +374,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
   function resetExploreCache() { EXP.cities = null; EXP.ranges = {}; }
   window.resetExploreCache = resetExploreCache;
   var FILTER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
+               '<div id="abar"><div id="anote"></div><button class="flink" id="amine" type="button" style="margin:0 0 8px">' + esc(fAr ? 'تنبيهاتي' : 'My alerts') + '</button><div id="alist" style="display:none"></div></div>' +
   function filterCount(f) { return (f.city ? 1 : 0) + (f.period ? 1 : 0) + (f.min != null || f.max != null ? 1 : 0) + (f.liked ? 1 : 0); }
 
   async function viewExplore() {
@@ -542,7 +543,46 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     function runSearch() { f.search = $('#q').value.trim(); loadList(); }
     $('#qgo').addEventListener('click', runSearch);
     $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { runSearch(); } });
-
+    function alertLabel(a) {
+      var bits = [];
+      if (a.q) { bits.push('"' + a.q + '"'); }
+      if (a.city) { bits.push(cityLabel(a.city)); }
+      if (a.period) { bits.push(t('tab.' + a.period)); }
+      if (a.min_cents != null || a.max_cents != null) { bits.push((a.min_cents != null ? money(a.min_cents) : '0') + ' - ' + (a.max_cents != null ? money(a.max_cents) : '\u221e')); }
+      return bits.join(' \u00b7 ');
+    }
+    async function paintAlerts() {
+      var box = $('#alist');
+      if (!box) { return; }
+      var rows = [];
+      try { rows = await rpc('my_searches'); } catch (e) { rows = []; }
+      box.innerHTML = rows.length ? rows.map(function (a) {
+        return '<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>' + esc(alertLabel(a)) + '</span><button class="flink" data-adel="' + esc(a.id) + '" type="button">' + esc(fAr ? 'حذف' : 'Delete') + '</button></div>';
+      }).join('') : '<p class="muted">' + esc(fAr ? 'لا توجد تنبيهات بعد.' : 'No alerts yet.') + '</p>';
+      $$('[data-adel]', box).forEach(function (b) {
+        b.addEventListener('click', async function () {
+          await guard(function () { return rpcVoid('delete_search', { p_id: b.getAttribute('data-adel') }); });
+          paintAlerts();
+        });
+      });
+    }
+    function paintAlertNote(filtered) {
+      var note = $('#anote');
+      if (!note) { return; }
+      note.innerHTML = filtered ? '<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--accent2);border-radius:14px;background:var(--card)"><span style="flex:1;font-size:14px">' + esc(fAr ? 'نبهني عند ظهور إعلان جديد يطابق بحثك' : 'Get a notification when a new listing matches this search') + '</span><button class="btn small" id="abtn" type="button">' + esc(fAr ? 'نبهني' : 'Notify me') + '</button></div>' : '';
+      var ab = $('#abtn');
+      if (ab) {
+        ab.addEventListener('click', async function () {
+          var ok = await guard(function () { return rpc('save_search', { p_city: f.city || null, p_period: f.period || null, p_min_cents: f.min, p_max_cents: f.max, p_q: f.search || null }); });
+          if (ok) { toast(fAr ? 'تم حفظ التنبيه' : 'Alert saved'); ab.disabled = true; }
+        });
+      }
+    }
+    $('#amine').addEventListener('click', function () {
+      var box = $('#alist'), open = box.style.display === 'none';
+      box.style.display = open ? '' : 'none';
+      if (open) { paintAlerts(); }
+    });
     paintPeriods();
     if (EXP.cities) { paintCities(EXP.cities); }
     guard(async function () {
@@ -564,6 +604,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       if (!el) { return; }
       el.className = ''; el.style.opacity = '';
       var filtered = !!(f.search || f.city || f.period || f.min != null || f.max != null || f.liked);
+            paintAlertNote(filtered && !f.liked);
       el.innerHTML = rows.length ? rows.map(cardHtml).join('') : emptyHtml(filtered);
       var fd = $('#fdone');
       if (fd) { fd.textContent = rows.length === 1 ? (fAr ? 'عرض إعلان واحد' : 'Show 1 place') : (fAr ? 'عرض ' + rows.length + ' إعلانات' : 'Show ' + rows.length + ' places'); }
