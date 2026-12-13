@@ -19,6 +19,7 @@ I18N.en = {
       'l.reviews': 'Reviews', 'l.noReviews': 'No reviews yet.', 'l.book': 'Book this property', 'l.start': 'Start date',
       'l.units': 'How many', 'l.total': 'Total', 'l.fee': 'Platform fee', 'l.escrow': 'Held for host (escrow)',
       'l.wallet': 'Your wallet', 'l.confirmBook': 'Confirm and pay from wallet', 'l.own': 'This is your listing.',
+      'l.share': 'Share', 'l.linkCopied': 'Link copied', 'err.TOO_MANY_ALERTS': 'You can have up to 10 alerts. Delete one first.', 'err.EMPTY_SEARCH': 'Search or choose a filter first.',
       'l.report': 'Report', 'l.block': 'Block host', 'l.reasonPrompt': 'Why are you reporting this? (min 5 characters)',
       'l.rented': 'Currently rented', 'l.noRating': 'No ratings yet', 'l.escrowNote': 'Your payment is held safely until you check in. The host is paid after you confirm, or automatically 3 days after the stay ends.',
       'l.blockAsk': 'Block this host? You will no longer see each other.', 'l.reported': 'Report sent. Thank you.',
