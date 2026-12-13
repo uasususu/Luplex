@@ -374,9 +374,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
   function resetExploreCache() { EXP.cities = null; EXP.ranges = {}; }
   window.resetExploreCache = resetExploreCache;
   var FILTER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
-                           '<div id="abar"><div id="anote"></div><button class="flink" id="amine" type="button" style="margin:0 0 8px">' + esc(fAr ? 'تنبيهاتي' : 'My alerts') + '</button><div id="alist" style="display:none"></div></div>' +
   function filterCount(f) { return (f.city ? 1 : 0) + (f.period ? 1 : 0) + (f.min != null || f.max != null ? 1 : 0) + (f.liked ? 1 : 0); }
-               
   async function viewExplore() {
     var f = state.filters;
     ensureFilterStyles();
@@ -387,6 +385,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '<button class="fbtn" id="fbtn" type="button" aria-label="' + esc(fAr ? 'تصفية' : 'Filters') + '">' + FILTER_ICON + (fCount ? '<span class="fbadge">' + fCount + '</span>' : '') + '</button></div>' +
                         '<div id="abar"><div id="anote"></div><button class="flink" id="amine" type="button" style="margin:0 0 8px">' + esc(fAr ? 'تنبيهاتي' : 'My alerts') + '</button><div id="alist" style="display:none"></div></div>' +
                '<div id="list">' + spinnerHtml() + '</div>' +
+                        '<div id="abar"><div id="anote"></div><button class="flink" id="amine" type="button" style="margin:0 0 8px">' + esc(fAr ? 'تنبيهاتي' : 'My alerts') + '</button><div id="alist" style="display:none"></div></div>' +
       '<div class="fsheet' + (FILTER_OPEN ? ' open' : '') + '" id="fsheet"><div class="fscrim" id="fscrim"></div><div class="fpanel"><div class="fgrab"></div>' +
       '<div class="fhead"><b>' + esc(fAr ? 'تصفية' : 'Filters') + '</b><button class="flink" id="fclear" type="button">' + esc(fAr ? 'مسح' : 'Clear') + '</button></div>' +
       '<div class="flabel">' + esc(fAr ? 'المدينة' : 'City') + '</div><div class="chips" id="chips"></div>' +
