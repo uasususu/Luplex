@@ -364,10 +364,12 @@
     }
 
     var detailHeart = (typeof l.liked === 'boolean') ? '<button class="heart ' + (l.liked ? 'on' : '') + '" data-like="' + esc(l.id) + '">' + icon('heart') + '</button>' : '';
+        var shareBtn = '<button class="heart" id="shr" style="inset-inline-end:60px" aria-label="' + esc(t('l.share')) + '"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>';
     page('explore', l.title,
-      '<div class="imgwrap tall">' + slidesHtml(l.images, true) + detailHeart + '</div>' +
+            '<div class="imgwrap tall">' + slidesHtml(l.images, true) + detailHeart + shareBtn + '</div>' +
       '<div class="spread" style="margin-top:10px"><span class="price">' + esc(money(l.price_cents)) + ' / ' + esc(t('per.' + l.period)) + '</span><span class="muted">' + esc(cityLabel(l.city)) + '</span></div>' +
       '<p class="muted">' + esc(t('l.host')) + ': ' + esc(l.host_name) + (l.host_verified ? verifiedBadge() : '') + '</p>' +
+               '<div id="hstat"></div>' +
                (postedDate(l.created_at) ? '<p class="muted dt">' + icon('calendar') + esc(t('l.posted', { d: postedDate(l.created_at) })) + '</p>' : '') +
       '<p class="pre" style="margin:12px 0">' + esc(l.description) + '</p>' + contactHtml + bookHtml +
       (!mine ? '<div class="row" style="margin-top:8px"><button class="btn small ghost" id="rep">' + esc(t('l.report')) + '</button><button class="btn small danger" id="blk">' + esc(t('l.block')) + '</button></div>' : '') +
@@ -388,6 +390,30 @@
     bindHearts(app);
     bindSlides(app);
     bindFeature(l, p, fprice);
+        if (!mine) {
+      rpc('host_stats', { p_host: l.host_id }).then(function (hs) {
+        var box = $('#hstat'), ar = (typeof lang !== 'undefined' && lang === 'ar'), bits = [];
+        if (!box || !hs) { return; }
+        if (hs.reply_hours != null) { bits.push(hs.reply_hours < 1 ? (ar ? 'يرد عادةً خلال ساعة' : 'Usually replies within an hour') : (ar ? 'يرد عادةً خلال ' + hs.reply_hours + ' ساعة' : 'Usually replies within ' + hs.reply_hours + ' h')); }
+        if (hs.handled >= 3) { bits.push(ar ? 'قبل ' + hs.accepted + ' من ' + hs.handled + ' طلبات' : 'Accepted ' + hs.accepted + ' of ' + hs.handled + ' requests'); }
+        if (hs.last_active) {
+          var days = (Date.now() - new Date(hs.last_active).getTime()) / 86400000;
+          if (days < 1) { bits.push(ar ? 'نشط اليوم' : 'Active today'); } else if (days < 7) { bits.push(ar ? 'نشط هذا الأسبوع' : 'Active this week'); }
+        }
+        box.innerHTML = bits.length ? '<p class="muted" style="margin:4px 0">' + bits.map(esc).join(' \u00b7 ') + '</p>' : '';
+      }).catch(function () { /* optional */ });
+    }
+    var shr = $('#shr');
+    if (shr) {
+      shr.addEventListener('click', async function (e) {
+        e.stopPropagation();
+        var url = location.origin + location.pathname + '?v=listing&id=' + l.id;
+        try {
+          if (navigator.share) { await navigator.share({ title: l.title, text: l.title + ' - ' + money(l.price_cents) + ' / ' + t('per.' + l.period), url: url }); }
+          else { await navigator.clipboard.writeText(url); toast(t('l.linkCopied')); }
+        } catch (err) { /* cancelled */ }
+      });
+    }
     var dl = $('#dellist');
     if (dl) {
       dl.addEventListener('click', async function () {
