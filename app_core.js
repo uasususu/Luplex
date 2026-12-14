@@ -383,7 +383,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     page('explore', t('nav.explore'),
       '<div class="searchbar"><input id="q" type="search" placeholder="' + esc(t('explore.search')) + '" value="' + esc(f.search) + '"><button class="btn small" id="qgo">' + esc(t('explore.go')) + '</button>' +
       '<button class="fbtn" id="fbtn" type="button" aria-label="' + esc(fAr ? 'تصفية' : 'Filters') + '">' + FILTER_ICON + (fCount ? '<span class="fbadge">' + fCount + '</span>' : '') + '</button></div>' +
-                        '<div id="abar"><div id="anote"></div><button class="flink" id="amine" type="button" style="margin:0 0 8px">' + esc(fAr ? 'تنبيهاتي' : 'My alerts') + '</button><div id="alist" style="display:none"></div></div>' +
+                                       '<div id="anote"></div>' +
                '<div id="list">' + spinnerHtml() + '</div>' +
       '<div class="fsheet' + (FILTER_OPEN ? ' open' : '') + '" id="fsheet"><div class="fscrim" id="fscrim"></div><div class="fpanel"><div class="fgrab"></div>' +
       '<div class="fhead"><b>' + esc(fAr ? 'تصفية' : 'Filters') + '</b><button class="flink" id="fclear" type="button">' + esc(fAr ? 'مسح' : 'Clear') + '</button></div>' +
@@ -577,11 +577,6 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
         });
       }
     }
-    $('#amine').addEventListener('click', function () {
-      var box = $('#alist'), open = box.style.display === 'none';
-      box.style.display = open ? '' : 'none';
-      if (open) { paintAlerts(); }
-    });
     paintPeriods();
     if (EXP.cities) { paintCities(EXP.cities); }
     guard(async function () {
