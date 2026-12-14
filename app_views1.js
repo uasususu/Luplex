@@ -609,7 +609,7 @@
       saveDismissed(dismissedList().filter(function (x) { return x !== id; }));
       clearTimeout(undoTimer);
       if (bar.parentNode) { bar.parentNode.removeChild(bar); }
-      if (state.view && state.view.name === 'bookings') { viewBookings(); }
+           if (state.view && state.view.name === 'bookings') { viewBookings(); } else if (state.view && state.view.name === 'requests') { viewRequests(); }
     });
     undoTimer = setTimeout(function () { if (bar.parentNode) { bar.parentNode.removeChild(bar); } }, 5000);
   }
@@ -755,20 +755,24 @@
     if (all === null) { return; }
     var rows = all.filter(function (b) { return REQUEST_STATUSES.indexOf(b.status) >= 0; });
     var waiting = rows.filter(function (b) { return b.my_role === 'HOST' && b.status === 'REQUESTED'; });
-    var rest = rows.filter(function (b) { return waiting.indexOf(b) < 0; });
+        function isDis(b) { return b.status === 'DECLINED' || b.status === 'EXPIRED'; }
+    function visibleRows() { var d = dismissedList(); return rows.filter(function (b) { return !(isDis(b) && d.indexOf(b.id) >= 0); }); }
+    var rest = visibleRows().filter(function (b) { return waiting.indexOf(b) < 0; });
     setRequestBadge(waiting.length);
 
             function rowHtml(b, open) {
       var host = b.my_role === 'HOST';
       var pending = b.status === 'REQUESTED';
       var declined = b.status === 'DECLINED';
+                    var dis = isDis(b);
       var actions = '';
       if (host && pending) {
         actions += '<button class="btn small" data-rq="accept" data-id="' + esc(b.id) + '">✔️ ' + esc(t('rq.accept')) + '</button>' +
           '<button class="btn small ghost declinebtn" data-rq="decline" data-id="' + esc(b.id) + '">🚫 ' + esc(t('rq.decline')) + '</button>';
       }
       if (pending) { actions += '<button class="btn small ghost" data-rq="chat" data-id="' + esc(b.id) + '">' + esc(t('b.chat')) + '</button>'; }
-      return '<div class="bk' + (open ? ' open' : '') + '"><div class="card lrow click' + (declined ? ' expired' : '') + '" data-tog="1">' + listingThumb(b.listing_id, b.listing_title) +
+                    if (dis) { actions += '<button class="btn small ghost" data-rq="dismiss" data-id="' + esc(b.id) + '">' + esc(tf('b.dismiss', 'Dismiss', 'إخفاء')) + '</button>'; }
+            return '<div class="bk' + (open ? ' open' : '') + (dis ? ' exp' : '') + '"' + (dis ? ' data-bid="' + esc(b.id) + '"' : '') + '><div class="card lrow click' + (declined ? ' expired' : '') + '" data-tog="1">' + listingThumb(b.listing_id, b.listing_title) +
         '<div class="lm"><span class="lt">' + esc(b.listing_title) + '</span><span class="ld">' + esc(shortDate(b.starts_on)) + '</span></div>' +
         '<span class="badge ' + (pending ? '' : (declined ? 'exp' : 'off')) + '">' + esc(t('b.status.' + b.status)) + '</span>' +
         '<b class="lr">' + esc(money(b.total_cents)) + '</b></div>' +
@@ -784,11 +788,21 @@
     if (waiting.length) { html += '<h2>' + esc(t('rq.waiting')) + '</h2>' + waiting.map(function (b) { return rowHtml(b, true); }).join(''); }
     if (!waiting.length && !rest.length) { html = emptyStateHtml('requests'); } else html += '<h2>' + esc(t('rq.mine')) + '</h2>' + (rest.length ? rest.map(function (b) { return rowHtml(b, false); }).join('') : '<p class="muted">' + esc(t('rq.none')) + '</p>');
     page('requests', t('nav.requests'), '<div class="card chartcard" id="qchart"></div>' + html);
-    mountChart('qchart', tf('rq.chart', 'Requests Over Time', 'الطلبات عبر الزمن'), bookingsView(rows),
-      function (v) { return countLabel(v, 'rq'); },
-      function (v) { return String(Math.round(v * 10) / 10); }, true);
+        function drawReqChart() {
+      mountChart('qchart', tf('rq.chart', 'Requests Over Time', 'الطلبات عبر الزمن'), bookingsView(visibleRows()),
+        function (v) { return countLabel(v, 'rq'); },
+        function (v) { return String(Math.round(v * 10) / 10); }, true);
+    }
+    drawReqChart();
+    bookingsChartRefresh = drawReqChart;
     $$('[data-tog]').forEach(function (r) {
-      r.addEventListener('click', function () { r.parentNode.classList.toggle('open'); });
+      r.addEventListener('click', function () { if (r._sw) { r._sw = false; return; } r.parentNode.classList.toggle('open'); });
+    });
+    $$('.bk.exp').forEach(function (bk) {
+      var row = bk.querySelector('[data-tog]');
+      var bid = bk.getAttribute('data-bid');
+      if (row && bid) { bindSwipe(row, bk, function () { dismissBooking(bid, bk); }); }
+    });
     });
     var byId = {};
     rows.forEach(function (b) { byId[b.id] = b; });
@@ -803,8 +817,11 @@
           if (!window.confirm(t('rq.declineAsk'))) { return; }
           var ok2 = await guard(function () { return rpcVoid('decline_request', { p_booking_id: id }); });
           if (ok2 !== null) { toast(t('rq.declined')); viewRequests(); }
+                } else if (act === 'dismiss') {
+          dismissBooking(id, btn.closest('.bk'));
         } else if (act === 'chat') {
           go('chat', { id: id, title: b.listing_title, open: true });
+          
         }
       });
     });
