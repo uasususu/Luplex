@@ -713,7 +713,8 @@
         '<div>' + esc(t('l.total')) + ': <b>' + esc(money(b.total_cents)) + '</b></div>' +
         '<div class="row" style="margin-top:8px">' + actions + '</div></div></div>';
     }).join('') : emptyStateHtml('bookings');
-    page('bookings', t('nav.bookings'), '<div class="card chartcard" id="bchart"></div>' + html);
+        page('bookings', t('nav.bookings'), '<div class="card chartcard" id="bchart"></div>' + html + '<h2 style="margin-top:22px">' + esc(tf('a.title', 'Alerts', 'التنبيهات')) + '</h2><div id="alertsbox"></div>');
+    paintAlerts();
     function drawBookingsChart() {
       mountChart('bchart', tf('b.chart', 'Bookings Over Time', 'الحجوزات عبر الزمن'), bookingsView(visibleNow()),
         function (v) { return countLabel(v, 'b'); },
@@ -721,6 +722,29 @@
     }
     drawBookingsChart();
     bookingsChartRefresh = drawBookingsChart;
+        function alertLabel(a) {
+      var bits = [];
+      if (a.q) { bits.push('"' + a.q + '"'); }
+      if (a.city) { bits.push(cityLabel(a.city)); }
+      if (a.period) { bits.push(t('tab.' + a.period)); }
+      if (a.min_cents != null || a.max_cents != null) { bits.push((a.min_cents != null ? money(a.min_cents) : '0') + ' - ' + (a.max_cents != null ? money(a.max_cents) : '\u221e')); }
+      return bits.join(' \u00b7 ');
+    }
+    async function paintAlerts() {
+      var rows2 = [];
+      try { rows2 = await rpc('my_searches'); } catch (e) { rows2 = []; }
+      var box = $('#alertsbox');
+      if (!box) { return; }
+      box.innerHTML = rows2.length ? rows2.map(function (a) {
+        return '<div class="card spread"><span>' + esc(alertLabel(a)) + '</span><button class="btn small ghost" data-adel="' + esc(a.id) + '" type="button">' + esc(tf('a.del', 'Delete', 'حذف')) + '</button></div>';
+      }).join('') : '<div class="empty-col">' + BELL_SVG + '<h3>' + esc(tf('a.none', 'No alerts yet', 'لا توجد تنبيهات بعد')) + '</h3><p class="muted">' + esc(tf('a.noneText', 'Search for something on Explore and tap Notify me. We will tell you when a new listing matches.', 'ابحث عن شيء في الاستكشاف واضغط نبهني. سنخبرك عند ظهور إعلان جديد يطابق بحثك.')) + '</p><button class="btn small" data-go="explore">' + esc(t('empty.explore')) + '</button></div>';
+      $$('[data-adel]', box).forEach(function (b) {
+        b.addEventListener('click', async function () {
+          await guard(function () { return rpcVoid('delete_search', { p_id: b.getAttribute('data-adel') }); });
+          paintAlerts();
+        });
+      });
+    }
     $$('[data-tog]').forEach(function (r) {
       r.addEventListener('click', function () { if (r._sw) { r._sw = false; return; } r.parentNode.classList.toggle('open'); });
     });
@@ -912,6 +936,7 @@
     return v + ' ' + (v === 1 ? one : many);
   }
 
+  var BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
   var CAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
       
   function emptyStateHtml(kind) {
