@@ -803,7 +803,6 @@
       var bid = bk.getAttribute('data-bid');
       if (row && bid) { bindSwipe(row, bk, function () { dismissBooking(bid, bk); }); }
     });
-    });
     var byId = {};
     rows.forEach(function (b) { byId[b.id] = b; });
     $$('[data-rq]').forEach(function (btn) {
