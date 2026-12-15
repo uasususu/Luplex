@@ -383,7 +383,8 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     page('explore', t('nav.explore'),
       '<div class="searchbar"><input id="q" type="search" placeholder="' + esc(t('explore.search')) + '" value="' + esc(f.search) + '"><button class="btn small" id="qgo">' + esc(t('explore.go')) + '</button>' +
       '<button class="fbtn" id="fbtn" type="button" aria-label="' + esc(fAr ? 'تصفية' : 'Filters') + '">' + FILTER_ICON + (fCount ? '<span class="fbadge">' + fCount + '</span>' : '') + '</button></div>' +
-                                       '<div id="anote"></div>' +
+                                             '<div id="wnote"></div>' +
+      '<div id="anote"></div>' +
                '<div id="list">' + spinnerHtml() + '</div>' +
       '<div class="fsheet' + (FILTER_OPEN ? ' open' : '') + '" id="fsheet"><div class="fscrim" id="fscrim"></div><div class="fpanel"><div class="fgrab"></div>' +
       '<div class="fhead"><b>' + esc(fAr ? 'تصفية' : 'Filters') + '</b><button class="flink" id="fclear" type="button">' + esc(fAr ? 'مسح' : 'Clear') + '</button></div>' +
@@ -585,7 +586,27 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       paintRange();
       await listP;
     });
-
+    function paintWelcome(filtered) {
+      var box = $('#wnote');
+      if (!box) { return; }
+      var KEY = 'luplex_welcome_hidden', hidden = false;
+      try { hidden = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      if (filtered || hidden || !state.user) { box.innerHTML = ''; return; }
+      state.sb.from('listings').select('id', { count: 'exact', head: true }).eq('host_id', state.user.id).neq('status', 'REMOVED').then(function (r) {
+        var b = $('#wnote');
+        if (!b || r.error || (r.count || 0) > 0) { if (b) { b.innerHTML = ''; } return; }
+        b.innerHTML = '<div style="position:relative;margin:0 0 12px;padding:16px;border:1px solid var(--border);border-radius:20px;background:var(--card)">' +
+          '<button id="wx" type="button" aria-label="' + esc(fAr ? 'إغلاق' : 'Dismiss') + '" style="position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;background:none;border:0;color:var(--text);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+          '<div style="display:flex;gap:12px;align-items:center;padding-inline-end:30px"><div style="width:44px;height:44px;border-radius:14px;background:var(--accent2);color:var(--on-accent2);display:flex;align-items:center;justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M12 12v5M9.5 14.5h5"/></svg></div>' +
+          '<b style="font-family:Newsreader,serif;font-size:20px;line-height:1.25">' + esc(fAr ? 'عندك مكان للإيجار؟ أضفه في دقيقتين' : 'Have a place to rent? List it in 2 minutes') + '</b></div>' +
+          '<div class="muted" style="margin-top:12px;font-size:14px;line-height:1.7">' + esc(fAr ? '١ · أضف الصور والسعر' : '1 · Add photos and a price') + '<br>' + esc(fAr ? '٢ · اختر المدينة ومدة الإيجار' : '2 · Pick the city and period') + '<br>' + esc(fAr ? '٣ · استقبل طلبات الحجز على هاتفك' : '3 · Get booking requests on your phone') + '</div>' +
+          '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn small" type="button" data-go="create">' + esc(fAr ? 'إضافة إعلان' : 'List a place') + '</button>' +
+          '<button class="btn small" id="wlater" type="button" style="background:var(--card2);color:var(--text);border:1px solid var(--border)">' + esc(fAr ? 'لاحقًا' : 'Maybe later') + '</button></div></div>';
+        function hideIt() { try { localStorage.setItem(KEY, '1'); } catch (e) {} b.innerHTML = ''; }
+        $('#wx').addEventListener('click', hideIt);
+        $('#wlater').addEventListener('click', hideIt);
+      });
+    }
     async function loadList() {
       var my = ++seq;
       var el0 = $('#list');
@@ -599,6 +620,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       el.className = ''; el.style.opacity = '';
       var filtered = !!(f.search || f.city || f.period || f.min != null || f.max != null || f.liked);
             paintAlertNote(filtered && !f.liked);
+            paintWelcome(filtered);
       el.innerHTML = rows.length ? rows.map(cardHtml).join('') : emptyHtml(filtered);
       var fd = $('#fdone');
       if (fd) { fd.textContent = rows.length === 1 ? (fAr ? 'عرض إعلان واحد' : 'Show 1 place') : (fAr ? 'عرض ' + rows.length + ' إعلانات' : 'Show ' + rows.length + ' places'); }
