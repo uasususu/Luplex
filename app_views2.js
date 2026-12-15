@@ -189,7 +189,7 @@
         (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : esc(String(l.title || '?').charAt(0).toUpperCase())) +
         '<span class="pfprice">' + esc(money(l.price_cents)) + '</span>' +
         (l.status === 'AVAILABLE' ? '' : '<span class="pfoff">' + esc(tf('p.rented', 'Rented', 'مؤجر')) + '</span>') + '</div>';
-    }).join('') + '</div>' : '<div class="empty-col"><h3>' + esc(tf('p.noListings', 'No listings yet', 'لا توجد إعلانات بعد')) + '</h3>' +
+        }).join('') + '</div>' : '<div class="empty-col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg><h3>' + esc(tf('p.noListings', 'No listings yet', 'لا توجد إعلانات بعد')) + '</h3>' +
       '<p class="muted">' + esc(t('p.none')) + '</p>' +
       '<button class="btn small" data-go="create">' + esc(tf('top.add', 'List a place', 'إضافة إعلان')) + '</button></div>';
 
