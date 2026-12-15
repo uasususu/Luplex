@@ -11,7 +11,7 @@ I18N.en = {
       'auth.checkEmail': 'Account created. Check your email to confirm it, then log in.',
       'auth.phoneTaken': 'That phone number is already registered.', 'auth.invalid': 'Please fill in every field correctly.',
       'auth.tagline': 'Rent properties across Egypt with secure payment.',
-      'explore.search': 'Search listings…', 'explore.go': 'Search', 'explore.all': 'All', 'explore.list': 'List property',
+            'explore.search': 'Find a place…', 'explore.go': 'Search', 'explore.all': 'All', 'explore.list': 'List property',
       'explore.none': 'No listings found.', 'explore.price': 'Price range', 'explore.any': 'Any',
       'per.NIGHT': 'night', 'per.MONTH': 'month', 'per.YEAR': 'year',
       'tab.NIGHT': 'Nightly', 'tab.MONTH': 'Monthly', 'tab.YEAR': 'Yearly',
