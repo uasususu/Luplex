@@ -9,7 +9,7 @@ I18N.ar = {
       'auth.checkEmail': 'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.',
       'auth.phoneTaken': 'رقم الهاتف هذا مسجّل بالفعل.', 'auth.invalid': 'يرجى ملء جميع الحقول بشكل صحيح.',
       'auth.tagline': 'استأجر عقارات في مصر بدفع آمن.',
-      'explore.search': 'ابحث في الإعلانات…', 'explore.go': 'بحث', 'explore.all': 'الكل', 'explore.list': 'أضف عقاراً',
+            'explore.search': 'ابحث عن مكان…', 'explore.go': 'بحث', 'explore.all': 'الكل', 'explore.list': 'أضف عقاراً',
       'explore.none': 'لا توجد إعلانات.', 'explore.price': 'نطاق السعر', 'explore.any': 'أي',
       'per.NIGHT': 'ليلة', 'per.MONTH': 'شهر', 'per.YEAR': 'سنة',
       'tab.NIGHT': 'يومي', 'tab.MONTH': 'شهري', 'tab.YEAR': 'سنوي',
