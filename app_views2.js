@@ -143,7 +143,7 @@
     admin: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/><path d="M12 8v4M12 15h.01"/>',
     out: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 8l4 4-4 4M20 12H9"/>',
     bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
-    trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'
+        trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'
   };
   var STG_CHEV = '<svg class="schev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function stgIcon(name) { return '<svg class="sico" viewBox="0 0 24 24" aria-hidden="true">' + STG_ICONS[name] + '</svg>'; }
@@ -267,7 +267,7 @@
         if (up.error) {
           /* This bucket does not allow overwriting: use a fresh name and delete the old one afterwards. */
           path = state.user.id + '/avatar_' + Date.now() + '.jpg';
-          up = await store.upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+                  up = await store.upload(path, blob, { contentType: 'image/jpeg', upsert: false });
           if (up.error) { throw up.error; }
         }
         var url = store.getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
@@ -331,8 +331,7 @@
     });
     var adm = $('#adm');
     if (adm) { adm.addEventListener('click', function () { go('admin', { tab: 'disputes' }); }); }
-    $('#del').addEventListener('click', async function () {
-      if (!window.confirm(t('p.deleteAsk'))) { return; }
+    lxHold($('#del'), async function () {
       var ok = await guard(function () { return rpc('request_account_deletion', { p_reason: null }); });
       if (ok) { toast(t('p.deleted')); }
     });
@@ -419,7 +418,7 @@
       var rev = await guard(function () { return rpc('admin_revenue'); });
       var rv = rev && rev[0];
       box.innerHTML = '<div class="card"><b>' + esc(t('a.revenue')) + '</b>' + (rv ? '<p>' + esc(money(rv.commission_cents)) + ' (commission)</p><p>' + esc(money(rv.listing_fee_cents)) + ' (listing fees)</p><p class="muted">' + esc(fmtDateTime(rv.app_time)) + '</p>' : '') + '</div>' +
-        '<div class="card"><b>' + esc(t('a.adv')) + '</b><div class="row" style="margin-top:8px"><button class="btn small" data-adv="1 hour">+1 hour</button><button class="btn small" data-adv="1 day">+1 day</button><button class="btn small" data-adv="3 days">+3 days</button><button class="btn small" data-adv="1 month">+1 month</button></div></div>';
+            '<div class="card"><b>' + esc(t('a.adv')) + '</b><div class="row" style="margin-top:8px"><button class="btn small" data-adv="1 hour">+1 hour</button><button class="btn small" data-adv="1 day">+1 day</button><button class="btn small" data-adv="3 days">+3 days</button><button class="btn small" data-adv="1 month">+1 month</button></div></div>';
       $$('[data-adv]').forEach(function (b) {
         b.addEventListener('click', async function () {
           var ok = await guard(function () { return rpc('admin_advance_clock', { p_interval: b.getAttribute('data-adv') }); });
@@ -569,7 +568,7 @@
         '.sval .mj{display:inline-block;position:relative;width:34px;height:22px;vertical-align:middle}',
     '.mj i{position:absolute;bottom:2px;left:0;width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:lxmj 1.2s ease-in-out infinite}',
     '.mj i:nth-child(2){background:var(--text);animation-delay:-.4s}',
-    '.mj i:nth-child(3){background:#d4a24b;animation-delay:-.8s}',
+        '.mj i:nth-child(3){background:#d4a24b;animation-delay:-.8s}',
     '@keyframes lxmj{0%,100%{transform:translate(0,0)}25%{transform:translate(13px,-14px)}50%{transform:translate(26px,0)}75%{transform:translate(13px,-7px)}}',
     '[dir=rtl] input[type=date]{direction:ltr;text-align:right;unicode-bidi:isolate}',
   ].join('\n');
@@ -764,4 +763,4 @@
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', end, { passive: true });
 })();
-    
+
