@@ -509,21 +509,13 @@
     }
 
     $('#cphotos').addEventListener('change', function () {
-      var input = $('#cphotos');
-      var picked = Array.prototype.slice.call(input.files);
-      input.value = '';
-      var room = 11 - selected.length;
-            if (picked.length > room)
-                  $('#thumbs').addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('[data-rm]') : null;
-      if (!b) { return; }
-      var i = parseInt(b.getAttribute('data-rm'), 10);
-      if (selected[i]) {
-        URL.revokeObjectURL(selected[i].url);
-        selected.splice(i, 1);
-        renderThumbs();
-      }
-    });
+  var input = $('#cphotos');
+  var picked = Array.prototype.slice.call(input.files);
+  input.value = '';
+  var room = 11 - selected.length;
+  if (picked.length > room)
+  $('#thumbs').addEventListener('click', function (e) { // <-- missing body & closing }); above
+    
 
     $('#cpub').addEventListener('click', async function () {
       var btn = $('#cpub'), stat = $('#cstat');
