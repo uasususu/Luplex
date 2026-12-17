@@ -98,6 +98,7 @@ function bindHearts(root) {
            var res = await guard(function () { return rpc('toggle_like', { p_listing_id: id }); });
       if (res === null) { return; }
       b.classList.toggle('on', res === true);
+      if (res === true && window.lxHeartBurst) { lxHeartBurst(b); }
       if (state.cache[id]) { state.cache[id].liked = res === true; }
       if (!res && state.filters.liked) {
         var card = b.closest('.listing');
@@ -175,7 +176,7 @@ function bindFeature(l, p, price) {
 
 function viewPhone() {
   app.innerHTML = '<div class="top"><h1>' + esc(cfg.APP_NAME || 'Luplex') + '</h1></div><div class="card"><h2>' + esc(t('ph.title')) + '</h2>' +
-    '<p class="muted">' + esc(t('ph.desc')) + '</p><label>' + esc(t('auth.phone')) + '</label><input id="phn" type="tel" placeholder="+20…">' +
+       '<p class="muted">' + esc(t('ph.desc')) + '</p><label>' + esc(t('auth.phone')) + '</label><input id="phn" type="tel" placeholder="+20…">' +
     '<div class="sp"></div><button class="btn" id="phsave" style="width:100%">' + esc(t('ph.save')) + '</button></div>';
   $('#phsave').addEventListener('click', async function () {
     var phone = $('#phn').value.replace(/[\s()-]/g, '');
@@ -205,4 +206,4 @@ function verifiedBadge() {
 
 // END OF FILE app_icons.js
 
- 
+
