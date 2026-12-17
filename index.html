@@ -126,7 +126,7 @@ nav button.on{color:var(--accent2);font-weight:700}
 
 /* New colours for pieces the app scripts draw or style themselves */
 nav button[data-nav].on{background:var(--accent2-soft)!important;box-shadow:none!important}
-.cpill.on{background:var(--accent2)!important;border-color:var(--accent2)!important;color:var(--on-accent2)!important}
+ .cpill.on{background:var(--accent2)!important;border-color:var(--accent2)!important;color:var(--on-accent2)!important}
 .chartsvg path[stroke="#22c55e"]{stroke:var(--accent2)}
 .chartsvg stop{stop-color:var(--accent2)}
 .chartsvg circle[fill="#22c55e"]{fill:var(--accent2)}
@@ -323,7 +323,7 @@ input::selection,textarea::selection,.copyable::selection{background:Highlight}
       }
     }, { passive: false });
 
-    strip.addEventListener('touchmove', function (e) {
+       strip.addEventListener('touchmove', function (e) {
       var sl = slides[cur];
       if (!g || !sl) { return; }
       if (g.mode === 'pinch' && e.touches.length === 2) {
@@ -426,6 +426,7 @@ input::selection,textarea::selection,.copyable::selection{background:Highlight}
 <script src="i18n_en.js"></script>
 <script src="i18n_ar.js"></script>
 <script src="app_icons.js"></script>
+<script src="app_motion.js"></script>
 <script src="app_core.js"></script>
 <script src="app_views1.js"></script>
 <script src="app_views2.js"></script>
