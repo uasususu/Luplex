@@ -59,6 +59,7 @@
       '.pfname{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;margin:0 2px}',
     '.vpill{display:inline-flex;align-items:center;gap:6px;margin:8px 2px 0;padding-block:5px;padding-inline:8px 11px;border-radius:999px;background:var(--accent2-soft);color:var(--accent2);font-size:13px;font-weight:600}',
         '.vpill.bad{display:flex;width:fit-content;background:rgba(220,38,38,.12);color:var(--danger)}',
+          '.vpill svg{width:15px;height:15px;flex:none}',
       '.pfsub{margin:2px 2px 0}',
       '.pfwallet{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px}',
       '.pfwallet b{display:block;font-size:20px;margin-top:2px}',
