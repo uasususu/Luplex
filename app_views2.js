@@ -58,7 +58,7 @@
       '.pfstats span{font-size:12px;color:var(--muted)}',
       '.pfname{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;margin:0 2px}',
     '.vpill{display:inline-flex;align-items:center;gap:6px;margin:8px 2px 0;padding-block:5px;padding-inline:8px 11px;border-radius:999px;background:var(--accent2-soft);color:var(--accent2);font-size:13px;font-weight:600}',
-    '.vpill svg{width:15px;height:15px}',
+        '.vpill.bad{display:flex;width:fit-content;background:rgba(220,38,38,.12);color:var(--danger)}',
       '.pfsub{margin:2px 2px 0}',
       '.pfwallet{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px}',
       '.pfwallet b{display:block;font-size:20px;margin-top:2px}',
@@ -215,7 +215,7 @@
       '</div></div>' +
       '<div class="pfname"><span id="pfn">' + esc(nm) + '</span>' + (isVer ? verifiedBadge() : '') + '<button type="button" id="rn" aria-label="Edit name" style="background:none;border:0;color:var(--muted);padding:6px;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>' +
             (isVer ? '<div class="vpill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>' + esc(tf('p.verUntil', 'Verified until', 'موثّق حتى')) + ' ' + esc(fmtDate(pr.verified_until)) + '</div>' : '') +
-      (strikes ? '<p class="bad pfsub">' + esc(t('p.strikes', { n: strikes })) + '</p>' : '') +
+            (strikes ? '<div class="vpill bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4M12 17h.01"/></svg>' + esc(t('p.strikes', { n: strikes })) + '</div>' : '') +
       '<div class="card pfwallet"><div><div class="muted">' + esc(t('w.balance')) + '</div><b>' + esc(money(walletBal)) + '</b><div class="pfbeta">' + esc(t('w.beta')) + '</div></div>' +
           (tcOn ? '<button class="btn small" id="addf">' + esc(t('w.add')) + '</button>' : '') + '</div>' +
       '<button class="btn ghost" id="buyver" style="width:100%">' + esc(t('l.verified')) + ' · ' + esc(money(vprice)) + ' / ' + esc(t('tab.MONTH')) + '</button>' +
