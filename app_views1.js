@@ -1193,4 +1193,55 @@
   function viewChat(p) {
     ensureChartStyles();
     page('bookings', p.title, '<div id="msgs">' + spinnerHtml() + '</div>' +
-      '<div id="composer"></div>', t 
+         '<div id="composer"></div>', true);
+    var open = p.open;
+    async function load() {
+      var rows;
+      try { rows = await rpc('list_messages', { p_booking_id: p.id }); } catch (error) { return; }
+      var box = $('#msgs');
+      if (!box) { return; }
+      if (rows.length) { open = rows[0].chat_open; }
+      var closedEmpty = !open && !rows.length;
+      box.innerHTML = closedEmpty ? '<div class="chat-empty">' + CHAT_CLOSED_ART + '<h3>' + esc(tf('ch.closedTitle', 'Chat closed', 'المحادثة مغلقة')) + '</h3><p class="muted">' + esc(t('ch.closed')) + '</p></div>' : rows.length ? rows.map(function (m) {
+        return '<div class="msg ' + (m.is_mine ? 'me' : '') + '"><div class="muted" style="color:inherit;opacity:.7;font-size:12px">' + esc(m.sender_name) + ' · ' + esc(fmtDateTime(m.created_at)) + '</div>' + esc(m.body) + '</div>';
+      }).join('') : '<p class="muted">' + esc(t('ch.none')) + '</p>';
+      var comp = $('#composer');
+      if (open) {
+        if (!comp.firstChild) {
+          comp.innerHTML = '<div class="searchbar" style="margin-top:10px"><input id="mtext" maxlength="500" placeholder="' + esc(t('ch.placeholder')) + '"><button class="btn small" id="msend">' + esc(t('ch.send')) + '</button></div>';
+          var send = async function () {
+            var txt = $('#mtext').value.trim();
+            if (!txt) { return; }
+            var ok = await guard(function () { return rpc('send_message', { p_booking_id: p.id, p_body: txt }); });
+            if (ok) { $('#mtext').value = ''; load(); }
+          };
+          $('#msend').addEventListener('click', send);
+          $('#mtext').addEventListener('keydown', function (e) { if (e.key === 'Enter') { send(); } });
+        }
+      } else {
+        comp.innerHTML = closedEmpty ? '' : '<p class="muted" style="margin-top:10px">' + esc(t('ch.closed')) + '</p>';
+      }
+    }
+    load();
+    state.timer = setInterval(load, 5000);
+  }
+
+  /* ---------- Review ---------- */
+  function viewReview(p) {
+    page('bookings', t('b.review') + ' — ' + p.title,
+      '<div class="card"><label>' + esc(t('r.rating')) + '</label><select id="rt"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>' +
+      '<label>' + esc(t('r.text')) + '</label><textarea id="rtext" maxlength="500"></textarea><div class="sp"></div>' +
+      '<button class="btn" id="rsend" style="width:100%">' + esc(t('r.submit')) + '</button></div>', true);
+    $('#rsend').addEventListener('click', async function () {
+      var res = await guard(function () { return rpc('submit_review', { p_booking_id: p.id, p_rating: parseInt($('#rt').value, 10), p_body: $('#rtext').value }); });
+      if (res) {
+        var msg = t('r.sent');
+        if (res.masked) { msg += ' ' + t('r.masked'); }
+        if (res.strikes) { msg += ' ' + t('r.strike', { n: res.strikes }); }
+        toast(msg);
+        history.back();
+      }
+    });
+  }
+// END OF FILE app_views1.js
+
