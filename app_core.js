@@ -178,7 +178,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
       '<div class="top"><div class="row">' +
       (showBack ? '<button class="btn small ghost" id="backBtn">←</button>' : '') +
       '<h1>' + esc(title) + '</h1>' + (!showBack && state.user ? topActionsHtml() : '') + '</div></div>' +
-      ((!showBack && state.user && (active === 'bookings' || active === 'requests' || active === 'profile')) ? globalSearchHtml() : '') +
+            '' +
       body + (state.user ? navHtml(active) : '');
     bindGlobalSearch();
     $$('[data-nav]').forEach(function (b) {
@@ -605,7 +605,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
           '<b style="font-family:Newsreader,serif;font-size:20px;line-height:1.25">' + esc(fAr ? 'عندك مكان للإيجار؟ أضفه في دقيقتين' : 'Have a place to rent? List it in 2 minutes') + '</b></div>' +
           '<div class="muted" style="margin-top:12px;font-size:14px;line-height:1.7">' + esc(fAr ? '١ · أضف الصور والسعر' : '1 · Add photos and a price') + '<br>' + esc(fAr ? '٢ · اختر المدينة ومدة الإيجار' : '2 · Pick the city and period') + '<br>' + esc(fAr ? '٣ · استقبل طلبات الحجز على هاتفك' : '3 · Get booking requests on your phone') + '</div>' +
           '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn small" type="button" data-go="create">' + esc(fAr ? 'إضافة إعلان' : 'List a place') + '</button>' +
-          '<button class="btn small" id="wlater" type="button" style="background:var(--card2);color:var(--text);border:1px solid var(--border)">' + esc(fAr ? 'لاحقًا' : 'Maybe later') + '</button></div></div>';
+                    '<button class="btn small" id="wlater" type="button" style="background:transparent;color:var(--text);border:1.5px solid var(--muted)">' + esc(fAr ? 'لاحقًا' : 'Maybe later') + '</button></div></div>';
         function hideIt() { try { localStorage.setItem(KEY, '1'); } catch (e) {} b.innerHTML = ''; }
         $('#wx').addEventListener('click', hideIt);
         $('#wlater').addEventListener('click', hideIt);
