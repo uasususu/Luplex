@@ -184,7 +184,7 @@
     var nm = String(pr.full_name || '');
     var initial = (Array.from(nm.trim())[0] || '?').toUpperCase();
     var um = (state.user && state.user.user_metadata) || {};
-    var avatar = um.avatar_url || um.picture || pr.avatar_url || '';
+        var avatar = pr.avatar_url || um.avatar_url || um.picture || '';
 
         var gridHtml = listings.length ? '<div class="pfgrid">' + listings.map(function (l) {
       var img = pfImg(l);
@@ -263,7 +263,7 @@
         var blob = await compressAvatar(f);
         if (!blob) { toast(t('c.badPhoto')); return; }
         var store = state.sb.storage.from('listing-photos');
-        var oldPath = avatarPathFromUrl((state.user.user_metadata || {}).avatar_url);
+                var oldPath = avatarPathFromUrl((state.profile || {}).avatar_url || (state.user.user_metadata || {}).avatar_url);
         /* Same file name every time, so a new photo replaces the old one and storage never grows. */
         var path = state.user.id + '/avatar.jpg';
         var up = await store.upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' });
@@ -280,6 +280,7 @@
         if (oldPath && oldPath !== path && oldPath.indexOf(state.user.id + '/avatar') === 0) {
           try { await store.remove([oldPath]); } catch (e2) { /* the old photo stays, harmless */ }
         }
+                try { await rpcVoid('set_my_avatar', { p_url: url }); state.profile = Object.assign({}, state.profile || {}, { avatar_url: url }); } catch (e3) { /* the photo still works from sign-in data */ }
         toast(tf('p.photoDone', 'Profile photo updated', 'تم تحديث الصورة'));
         viewProfile();
       } catch (error) {
