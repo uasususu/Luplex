@@ -114,7 +114,7 @@
       '.lrow .lt{overflow:hidden;text-overflow:ellipsis;font-size:14px}',
       '.lrow .ld{flex:0 0 auto;font-size:11px;opacity:.65}',
       '.lrow .lr{flex:0 0 auto;font-size:13px;font-weight:600}',
-      '.lrow .badge{flex:0 0 auto;font-size:10px;padding:2px 7px;white-space:nowrap}',
+            '.lrow .badge{flex:0 0 auto;font-size:11px;font-weight:700;padding:3px 9px;white-space:nowrap;background:var(--accent2-soft);border-color:transparent}',
       '.bk .card.lrow{display:grid;grid-template-columns:34px 1fr auto;grid-template-areas:"th lt lr" "th ld bd";column-gap:10px;row-gap:3px;align-items:center}',
       '.bk .lrow .lth{grid-area:th}',
       '.bk .lrow .lm{display:contents}',
