@@ -353,9 +353,15 @@
     });
     var adm = $('#adm');
     if (adm) { adm.addEventListener('click', function () { go('admin', { tab: 'disputes' }); }); }
-    lxHold($('#del'), async function () {
-      var ok = await guard(function () { return rpc('request_account_deletion', { p_reason: null }); });
-      if (ok) { toast(t('p.deleted')); }
+        lxHold($('#del'), async function () {
+      var ok = await guard(function () { return rpcVoid('delete_my_account'); });
+      if (ok === null) { return; }
+      try { var st = state.sb.storage.from('listing-photos'); var ls = await st.list(state.user.id, { limit: 1000 }); var names = (ls.data || []).filter(function (f) { return f.id; }).map(function (f) { return state.user.id + '/' + f.name; }); if (names.length) { await st.remove(names); } } catch (e4) { /* leftover photos are harmless */ }
+      try { if (window.Push) { await Push.unregister(); } } catch (e5) { /* ignore */ }
+      try { await state.sb.auth.signOut(); } catch (e6) { /* the account is already closed */ }
+      state.user = null; state.profile = null; state.isAdmin = false; state.cache = {};
+      toast(t('p.deleted'));
+      viewAuth('login');
     });
     $('#out').addEventListener('click', async function () {
       try { if (window.Push) { await Push.unregister(); } } catch (e) { /* signing out must not fail */ }
