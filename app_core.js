@@ -2,7 +2,10 @@
 
 if (typeof window.icon !== 'function') { window.icon = function () { return ''; }; }
 if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
-
+if (typeof window.skeletonHtml !== 'function') { window.skeletonHtml = function () { return ''; }; }
+if (typeof window.lxShake !== 'function') { window.lxShake = function () {}; }
+if (typeof window.lxHeartBurst !== 'function') { window.lxHeartBurst = function () {}; }
+if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) { if (btn) { btn.addEventListener('click', done); } }; }
   var cfg = window.APP_CONFIG || {};
   var app = document.getElementById('app');
 
@@ -309,11 +312,13 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     state.user = s.data.session.user;
             var p = await state.sb.from('profiles').select('full_name,email,phone,verified_until,created_at').eq('id', state.user.id).single();
     state.profile = p.data || { full_name: '', email: state.user.email };
+        state.profile = p.data || { full_name: '', email: state.user.email };
+    try { var av = await rpc('get_my_avatar'); if (av) { state.profile.avatar_url = av; } } catch (e) { /* optional */ }
+    try { state.isAdmin = (await rpc('is_admin')) === true; } catch (e) { state.isAdmin = false; }
     try { state.isAdmin = (await rpc('is_admin')) === true; } catch (e) { state.isAdmin = false; }
     try { state.sb.functions.invoke('purge-photos').catch(function () { return null; }); } catch (e) { /* optional cleanup */ }
     go('explore', {}, true);
   }
-    try { var av = await rpc('get_my_avatar'); if (av) { state.profile.avatar_url = av; } } catch (e) { /* optional */ }
 
   /* ---------- Explore ---------- */
   async function fetchListings(f) {
