@@ -42,7 +42,7 @@ I18N.ar = {
       'kind.ESCROW_RELEASE': 'تحويل مبلغ محتجز', 'kind.ESCROW_REFUND': 'استرداد مبلغ محتجز', 'kind.DONATION': 'دعم التطبيق',
       'kind.VERIFICATION_FEE': 'رسوم التوثيق', 'kind.VERIFICATION_REFUND': 'استرداد رسوم التوثيق',
       'p.language': 'اللغة', 'p.myListings': 'إعلاناتي', 'p.none': 'لا يوجد بعد.', 'p.blocked': 'المستخدمون المحظورون', 'p.unblock': 'إلغاء الحظر',
-      'p.delete': 'طلب حذف الحساب', 'p.deleteAsk': 'هل تريد طلب حذف حسابك وبياناتك؟', 'p.deleted': 'تم طلب الحذف. سنعالجه.',
+            'p.delete': 'حذف حسابي', 'p.deleteAsk': 'هل تريد حذف حسابك نهائيًا؟', 'p.deleted': 'تم حذف حسابك.', 'err.ACTIVE_BOOKINGS': 'أنهِ أو ألغِ طلبات الحجز المفتوحة أولًا.',
       'p.logout': 'تسجيل الخروج', 'p.strikes': 'إنذارات المخالفات: {n} من ٧', 'p.admin': 'أدوات المشرف',
       'a.disputes': 'النزاعات', 'a.reports': 'البلاغات', 'a.deletions': 'طلبات الحذف', 'a.tools': 'أدوات', 'a.resolve': 'حسم',
       'a.hostGets': 'يستلم المالك (ج.م)', 'a.note': 'ملاحظة', 'a.showChat': 'عرض المحادثة', 'a.removeListing': 'إزالة الإعلان', 'a.done': 'تم التنفيذ',
