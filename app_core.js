@@ -313,6 +313,7 @@ if (typeof window.decorate !== 'function') { window.decorate = function () {}; }
     try { state.sb.functions.invoke('purge-photos').catch(function () { return null; }); } catch (e) { /* optional cleanup */ }
     go('explore', {}, true);
   }
+    try { var av = await rpc('get_my_avatar'); if (av) { state.profile.avatar_url = av; } } catch (e) { /* optional */ }
 
   /* ---------- Explore ---------- */
   async function fetchListings(f) {
