@@ -44,7 +44,7 @@ I18N.en = {
       'kind.ESCROW_RELEASE': 'Escrow released', 'kind.ESCROW_REFUND': 'Escrow refund', 'kind.DONATION': 'Support payment',
       'kind.VERIFICATION_FEE': 'Verification fee', 'kind.VERIFICATION_REFUND': 'Verification refund',
       'p.language': 'Language', 'p.myListings': 'My listings', 'p.none': 'None yet.', 'p.blocked': 'Blocked users', 'p.unblock': 'Unblock',
-      'p.delete': 'Request account deletion', 'p.deleteAsk': 'Request deletion of your account and data?', 'p.deleted': 'Deletion requested. We will process it.',
+            'p.delete': 'Delete my account', 'p.deleteAsk': 'Permanently delete your account?', 'p.deleted': 'Your account was deleted.', 'err.ACTIVE_BOOKINGS': 'Finish or cancel your open booking requests first.',
       'p.logout': 'Log out', 'p.strikes': 'Guideline strikes: {n} of 7', 'p.admin': 'Admin tools',
       'a.disputes': 'Disputes', 'a.reports': 'Reports', 'a.deletions': 'Deletions', 'a.tools': 'Tools', 'a.resolve': 'Resolve',
       'a.hostGets': 'Host receives (EGP)', 'a.note': 'Note', 'a.showChat': 'Show chat', 'a.removeListing': 'Remove listing', 'a.done': 'Mark done',
