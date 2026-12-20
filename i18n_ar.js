@@ -13,7 +13,7 @@ I18N.ar = {
       'explore.none': 'لا توجد إعلانات.', 'explore.price': 'نطاق السعر', 'explore.any': 'أي',
       'per.NIGHT': 'ليلة', 'per.MONTH': 'شهر', 'per.YEAR': 'سنة',
       'tab.NIGHT': 'يومي', 'tab.MONTH': 'شهري', 'tab.YEAR': 'سنوي',
-      'l.host': 'المالك', 'l.verified': 'موثّق', 'l.contact': 'بيانات المالك', 'l.contactHidden': 'تظهر فقط أثناء وجود حجز نشط.',
+            'l.host': 'المالك', 'l.verified': 'مضيف محترف', 'l.contact': 'بيانات المالك', 'l.contactHidden': 'تظهر فقط أثناء وجود حجز نشط.',
       'l.reviews': 'التقييمات', 'l.noReviews': 'لا توجد تقييمات بعد.', 'l.book': 'احجز هذا العقار', 'l.start': 'تاريخ البداية',
       'l.units': 'العدد', 'l.total': 'الإجمالي', 
       'l.confirmBook': 'تأكيد والدفع من المحفظة', 'l.own': 'هذا إعلانك.',
