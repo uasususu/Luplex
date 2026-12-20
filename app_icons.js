@@ -200,8 +200,9 @@ function decorate() {
     back.innerHTML = icon('back', 'flip');
   }
 }
+var OFFLINE_ART = '<svg viewBox="0 0 200 160" width="190" role="img" aria-hidden="true"><circle cx="100" cy="82" r="64" style="fill:var(--accent2-soft)"/><path d="M62 108h74a22 22 0 0 0 3-43.8A32 32 0 0 0 77 58a26 26 0 0 0-15 50z" stroke-width="5" stroke-linejoin="round" style="fill:var(--card);stroke:var(--accent2)"/><path d="M54 38l92 90" stroke-width="13" stroke-linecap="round" style="stroke:var(--bg)"/><path d="M54 38l92 90" stroke-width="5" stroke-linecap="round" style="stroke:var(--accent2)"/><circle cx="150" cy="36" r="4" style="fill:var(--accent2)"/><circle cx="46" cy="122" r="3" style="fill:var(--accent2)"/></svg>';
 function verifiedBadge() {
-    return '<svg viewBox="0 0 24 24" role="img" aria-label="Pro host" style="width:16px;height:16px;vertical-align:-3px;margin-inline-start:5px;flex:0 0 auto;fill:var(--accent2)"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5 6 20.9l1.3-6.7-5-4.7 6.8-.8z"/></svg>';
+  return '<svg viewBox="0 0 24 24" role="img" aria-label="Pro host" style="width:17px;height:17px;vertical-align:-3px;margin-inline-start:5px;flex:0 0 auto"><path style="fill:var(--accent2)" d="M10.80 2.21 Q12.00 1.40 13.20 2.21 Q14.41 3.02 15.85 2.92 Q17.30 2.82 17.94 4.12 Q18.58 5.42 19.88 6.06 Q21.18 6.70 21.08 8.15 Q20.98 9.59 21.79 10.80 Q22.60 12.00 21.79 13.20 Q20.98 14.41 21.08 15.85 Q21.18 17.30 19.88 17.94 Q18.58 18.58 17.94 19.88 Q17.30 21.18 15.85 21.08 Q14.41 20.98 13.20 21.79 Q12.00 22.60 10.80 21.79 Q9.59 20.98 8.15 21.08 Q6.70 21.18 6.06 19.88 Q5.42 18.58 4.12 17.94 Q2.82 17.30 2.92 15.85 Q3.02 14.41 2.21 13.20 Q1.40 12.00 2.21 10.80 Q3.02 9.59 2.92 8.15 Q2.82 6.70 4.12 6.06 Q5.42 5.42 6.06 4.12 Q6.70 2.82 8.15 2.92 Q9.59 3.02 10.80 2.21Z"/><path style="fill:var(--on-accent2);stroke:var(--on-accent2);stroke-width:.8;stroke-linejoin:round" d="M12.00 7.40L13.35 10.54L16.76 10.85L14.19 13.11L14.94 16.45L12.00 14.70L9.06 16.45L9.81 13.11L7.24 10.85L10.65 10.54Z"/></svg>';
 }
 
 // END OF FILE app_icons.js
