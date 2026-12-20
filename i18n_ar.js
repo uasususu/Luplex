@@ -15,22 +15,22 @@ I18N.ar = {
       'tab.NIGHT': 'يومي', 'tab.MONTH': 'شهري', 'tab.YEAR': 'سنوي',
       'l.host': 'المالك', 'l.verified': 'موثّق', 'l.contact': 'بيانات المالك', 'l.contactHidden': 'تظهر فقط أثناء وجود حجز نشط.',
       'l.reviews': 'التقييمات', 'l.noReviews': 'لا توجد تقييمات بعد.', 'l.book': 'احجز هذا العقار', 'l.start': 'تاريخ البداية',
-      'l.units': 'العدد', 'l.total': 'الإجمالي', 'l.fee': 'رسوم المنصة', 'l.escrow': 'محتجز للمالك (ضمان)',
-      'l.wallet': 'محفظتك', 'l.confirmBook': 'تأكيد والدفع من المحفظة', 'l.own': 'هذا إعلانك.',
+      'l.units': 'العدد', 'l.total': 'الإجمالي', 
+      'l.confirmBook': 'تأكيد والدفع من المحفظة', 'l.own': 'هذا إعلانك.',
       'l.share': 'مشاركة', 'l.linkCopied': 'تم نسخ الرابط', 'err.TOO_MANY_ALERTS': 'يمكنك إنشاء ١٠ تنبيهات كحد أقصى. احذف تنبيهاً أولاً.', 'err.EMPTY_SEARCH': 'ابحث أو اختر تصفية أولاً.',
       'l.report': 'إبلاغ', 'l.block': 'حظر المالك', 'l.reasonPrompt': 'لماذا تبلغ عن هذا؟ (٥ أحرف على الأقل)',
-      'l.rented': 'مؤجّر حالياً', 'l.noRating': 'لا توجد تقييمات', 'l.escrowNote': 'يُحتجز مبلغك بأمان حتى تصل. يُدفع للمالك بعد تأكيدك، أو تلقائياً بعد ٣ أيام من انتهاء الإقامة.',
+      'l.rented': 'مؤجّر حالياً', 'l.noRating': 'لا توجد تقييمات', 
       'l.blockAsk': 'هل تريد حظر هذا المالك؟ لن يرى أحدكما الآخر.', 'l.reported': 'تم إرسال البلاغ. شكراً لك.',
-      'l.cantAfford': 'رصيد محفظتك غير كافٍ.', 'l.booked': 'تم تأكيد الحجز!', 'l.relist': 'إتاحته من جديد',
+      'l.booked': 'تم تأكيد الحجز!', 'l.relist': 'إتاحته من جديد',
       'c.title': 'العنوان (٣-٨٠ حرفاً)', 'c.city': 'المدينة', 'c.desc': 'الوصف', 'c.words': 'كلمة (الحد الأقصى ٣٩٩)',
       'c.period': 'مدة الإيجار', 'c.price': 'السعر (ج.م)', 'c.photos': 'الصور (من ١ إلى ١١)', 'c.publish': 'نشر الإعلان',
       'c.uploading': 'رفع الصورة {n} من {t}…', 'c.noPhoto': 'أضف صورة واحدة على الأقل.', 'c.maxPhotos': 'يمكنك إضافة ١١ صورة كحد أقصى.',
       'c.badPhoto': 'تعذّرت معالجة إحدى الصور. جرّب صورة أخرى.', 'c.done': 'تم نشر الإعلان!', 'c.fill': 'يرجى ملء جميع الحقول.',
       'b.none': 'لا توجد حجوزات بعد.', 'b.role.RENTER': 'استأجرت', 'b.role.HOST': 'أنت المالك',
       'b.status.ESCROW_HELD': 'المبلغ محتجز', 'b.status.DISPUTED': 'قيد النزاع', 'b.status.COMPLETED': 'مكتمل', 'b.status.RESOLVED': 'تم حل النزاع',
-      'b.confirm': 'تأكيد الإقامة', 'b.dispute': 'الإبلاغ عن مشكلة', 'b.chat': 'المحادثة', 'b.review': 'اكتب تقييماً', 'b.relist': 'إتاحته من جديد',
-      'b.confirmAsk': 'هل تؤكد إقامتك؟ سيُحوَّل المبلغ المحتجز إلى المالك.', 'b.disputePrompt': 'صف المشكلة (١٠ أحرف على الأقل)',
-      'b.released': 'تم تحويل المبلغ.', 'b.disputed': 'تم الإبلاغ عن المشكلة. المبلغ محتجز حتى نراجعها.', 'b.relisted': 'أصبح الإعلان متاحاً من جديد.',
+      'b.chat': 'المحادثة', 'b.review': 'اكتب تقييماً', 'b.relist': 'إتاحته من جديد',
+      
+      
       'b.autoRelease': 'تحويل تلقائي في {d}', 'b.dates': '{a} إلى {b}',
       'ch.placeholder': 'اكتب رسالة…', 'ch.send': 'إرسال', 'ch.closed': 'أُغلقت هذه المحادثة لأن الإقامة انتهت.', 'ch.none': 'لا توجد رسائل بعد.',
       'r.rating': 'التقييم', 'r.text': 'تقييمك (٥-٥٠٠ حرف)', 'r.submit': 'إرسال التقييم',
@@ -43,7 +43,8 @@ I18N.ar = {
       'kind.VERIFICATION_FEE': 'رسوم التوثيق', 'kind.VERIFICATION_REFUND': 'استرداد رسوم التوثيق',
       'p.language': 'اللغة', 'p.myListings': 'إعلاناتي', 'p.none': 'لا يوجد بعد.', 'p.blocked': 'المستخدمون المحظورون', 'p.unblock': 'إلغاء الحظر',
             'p.delete': 'حذف حسابي', 'p.deleteAsk': 'هل تريد حذف حسابك نهائيًا؟', 'p.deleted': 'تم حذف حسابك.', 'err.ACTIVE_BOOKINGS': 'أنهِ أو ألغِ طلبات الحجز المفتوحة أولًا.',
-      'p.logout': 'تسجيل الخروج', 'p.strikes': 'إنذارات المخالفات: {n} من ٧', 'p.admin': 'أدوات المشرف',
+// end of part 1of2fori18nar
+            'p.logout': 'تسجيل الخروج', 'p.strikes': 'إنذارات المخالفات: {n} من ٧', 'p.admin': 'أدوات المشرف',
       'a.disputes': 'النزاعات', 'a.reports': 'البلاغات', 'a.deletions': 'طلبات الحذف', 'a.tools': 'أدوات', 'a.resolve': 'حسم',
       'a.hostGets': 'يستلم المالك (ج.م)', 'a.note': 'ملاحظة', 'a.showChat': 'عرض المحادثة', 'a.removeListing': 'إزالة الإعلان', 'a.done': 'تم التنفيذ',
       'a.none': 'لا يوجد شيء هنا.', 'a.revenue': 'الإيرادات', 'a.adv': 'تقديم الساعة', 'a.escrow': 'المحتجز', 'a.of': 'من',
@@ -74,16 +75,17 @@ I18N.ar = {
       'err.LISTING_NOT_FOUND': 'الإعلان غير موجود.', 'err.CANNOT_BOOK_OWN_LISTING': 'لا يمكنك حجز إعلانك.',
       'err.LISTING_NOT_AVAILABLE': 'هذا الإعلان غير متاح.', 'err.INVALID_DURATION': 'مدة غير صالحة.',
       'err.INVALID_START_DATE': 'اختر تاريخ بداية من اليوم وحتى سنة قادمة.', 'err.BOOKING_NOT_FOUND': 'الحجز غير موجود.',
-      'err.BOOKING_DISPUTED': 'هذا الحجز قيد النزاع.', 'err.ESCROW_ALREADY_RELEASED': 'تم تحويل المبلغ بالفعل.',
-      'err.STAY_NOT_STARTED': 'يمكنك التأكيد بعد بدء الإقامة.', 'err.ALREADY_DISPUTED': 'تم الإبلاغ عن مشكلة بالفعل.',
-      'err.DISPUTE_WINDOW_CLOSED': 'فات وقت الإبلاغ عن مشكلة في هذا الحجز.', 'err.INVALID_REASON': 'يرجى الشرح بكلمات أكثر.',
+      
+      
+      'err.INVALID_REASON': 'يرجى الشرح بكلمات أكثر.',
       'err.CHAT_CLOSED': 'هذه المحادثة مغلقة.', 'err.INVALID_MESSAGE': 'يجب أن تكون الرسالة من ١ إلى ٥٠٠ حرف.',
       'err.ALREADY_REVIEWED': 'قيّمت هذا الحجز بالفعل.', 'err.INVALID_RATING': 'اختر تقييماً من ١ إلى ٥.',
       'err.INVALID_REVIEW_TEXT': 'يجب أن يكون التقييم من ٥ إلى ٥٠٠ حرف.', 'err.LISTING_NOT_RENTED': 'هذا الإعلان غير مؤجّر.',
-      'err.ESCROW_STILL_HELD': 'يمكنك إعادة الإتاحة بعد تحويل المبلغ.', 'err.INVALID_AMOUNT': 'أدخل مبلغاً صحيحاً.',
+      'err.INVALID_AMOUNT': 'أدخل مبلغاً صحيحاً.',
       'err.TARGET_NOT_FOUND': 'العنصر غير موجود.', 'err.ALREADY_REPORTED': 'أبلغت عن هذا من قبل.',
       'err.DELETION_ALREADY_REQUESTED': 'تم طلب الحذف بالفعل.', 'err.NOT_ADMIN': 'للمشرفين فقط.',
-      'err.INVALID_SPLIT': 'يجب أن يكون المبلغ بين صفر والمبلغ المحتجز.', 'err.BOOKING_NOT_DISPUTED': 'هذا الحجز ليس قيد النزاع.'
+      
 };
 // END OF FILE i18n_ar.js
       
+// end of part 2of2fori18nar
