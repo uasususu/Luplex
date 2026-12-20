@@ -17,22 +17,22 @@ I18N.en = {
       'tab.NIGHT': 'Nightly', 'tab.MONTH': 'Monthly', 'tab.YEAR': 'Yearly',
       'l.host': 'Host', 'l.verified': 'Verified', 'l.contact': 'Host contact', 'l.contactHidden': 'Shown only while you have an active booking.',
       'l.reviews': 'Reviews', 'l.noReviews': 'No reviews yet.', 'l.book': 'Book this property', 'l.start': 'Start date',
-      'l.units': 'How many', 'l.total': 'Total', 'l.fee': 'Platform fee', 'l.escrow': 'Held for host (escrow)',
-      'l.wallet': 'Your wallet', 'l.confirmBook': 'Confirm and pay from wallet', 'l.own': 'This is your listing.',
+      'l.units': 'How many', 'l.total': 'Total', 
+      'l.confirmBook': 'Confirm and pay from wallet', 'l.own': 'This is your listing.',
       'l.share': 'Share', 'l.linkCopied': 'Link copied', 'err.TOO_MANY_ALERTS': 'You can have up to 10 alerts. Delete one first.', 'err.EMPTY_SEARCH': 'Search or choose a filter first.',
       'l.report': 'Report', 'l.block': 'Block host', 'l.reasonPrompt': 'Why are you reporting this? (min 5 characters)',
-      'l.rented': 'Currently rented', 'l.noRating': 'No ratings yet', 'l.escrowNote': 'Your payment is held safely until you check in. The host is paid after you confirm, or automatically 3 days after the stay ends.',
+      'l.rented': 'Currently rented', 'l.noRating': 'No ratings yet', 
       'l.blockAsk': 'Block this host? You will no longer see each other.', 'l.reported': 'Report sent. Thank you.',
-      'l.cantAfford': 'Your wallet balance is too low.', 'l.booked': 'Booking confirmed!', 'l.relist': 'Make available again',
+      'l.booked': 'Booking confirmed!', 'l.relist': 'Make available again',
       'c.title': 'Title (3-80 characters)', 'c.city': 'City', 'c.desc': 'Description', 'c.words': 'words (max 399)',
       'c.period': 'Rental period', 'c.price': 'Price (EGP)', 'c.photos': 'Photos (1 to 11)', 'c.publish': 'Publish listing',
       'c.uploading': 'Uploading photo {n} of {t}…', 'c.noPhoto': 'Add at least one photo.', 'c.maxPhotos': 'You can add up to 11 photos.',
       'c.badPhoto': 'One photo could not be processed. Try a different one.', 'c.done': 'Listing published!', 'c.fill': 'Please fill in every field.',
       'b.none': 'No bookings yet.', 'b.role.RENTER': 'You rented', 'b.role.HOST': 'You host',
       'b.status.ESCROW_HELD': 'Payment held', 'b.status.DISPUTED': 'In dispute', 'b.status.COMPLETED': 'Completed', 'b.status.RESOLVED': 'Dispute resolved',
-      'b.confirm': 'Confirm stay', 'b.dispute': 'Report a problem', 'b.chat': 'Chat', 'b.review': 'Write a review', 'b.relist': 'Make available again',
-      'b.confirmAsk': 'Confirm your stay? The held payment will be released to the host.', 'b.disputePrompt': 'Describe the problem (min 10 characters)',
-      'b.released': 'Payment released.', 'b.disputed': 'Problem reported. The payment is on hold until we review it.', 'b.relisted': 'Listing is available again.',
+      'b.chat': 'Chat', 'b.review': 'Write a review', 'b.relist': 'Make available again',
+      
+      
       'b.autoRelease': 'Auto-release on {d}', 'b.dates': '{a} to {b}',
       'ch.placeholder': 'Write a message…', 'ch.send': 'Send', 'ch.closed': 'This chat is closed because the stay has ended.', 'ch.none': 'No messages yet.',
       'r.rating': 'Rating', 'r.text': 'Your review (5-500 characters)', 'r.submit': 'Submit review',
@@ -76,16 +76,17 @@ I18N.en = {
       'err.LISTING_NOT_FOUND': 'Listing not found.', 'err.CANNOT_BOOK_OWN_LISTING': 'You cannot book your own listing.',
       'err.LISTING_NOT_AVAILABLE': 'This listing is not available.', 'err.INVALID_DURATION': 'Invalid duration.',
       'err.INVALID_START_DATE': 'Choose a start date from today up to one year ahead.', 'err.BOOKING_NOT_FOUND': 'Booking not found.',
-      'err.BOOKING_DISPUTED': 'This booking is in dispute.', 'err.ESCROW_ALREADY_RELEASED': 'The payment was already released.',
-      'err.STAY_NOT_STARTED': 'You can confirm once the stay has started.', 'err.ALREADY_DISPUTED': 'A problem was already reported.',
-      'err.DISPUTE_WINDOW_CLOSED': 'It is too late to report a problem for this booking.', 'err.INVALID_REASON': 'Please explain in a few more words.',
+      
+      
+      'err.INVALID_REASON': 'Please explain in a few more words.',
       'err.CHAT_CLOSED': 'This chat is closed.', 'err.INVALID_MESSAGE': 'Message must be 1-500 characters.',
       'err.ALREADY_REVIEWED': 'You already reviewed this booking.', 'err.INVALID_RATING': 'Choose a rating from 1 to 5.',
       'err.INVALID_REVIEW_TEXT': 'Review must be 5-500 characters.', 'err.LISTING_NOT_RENTED': 'This listing is not rented.',
-      'err.ESCROW_STILL_HELD': 'You can relist after the payment is released.', 'err.INVALID_AMOUNT': 'Enter a valid amount.',
+      'err.INVALID_AMOUNT': 'Enter a valid amount.',
       'err.TARGET_NOT_FOUND': 'Item not found.', 'err.ALREADY_REPORTED': 'You already reported this.',
       'err.DELETION_ALREADY_REQUESTED': 'Deletion was already requested.', 'err.NOT_ADMIN': 'Admins only.',
-      'err.INVALID_SPLIT': 'Amount must be between 0 and the held amount.', 'err.BOOKING_NOT_DISPUTED': 'This booking is not in dispute.'
+      
 };
 // END OF FILE i18n_en.js
             
+// end of part 1of1fori18nen
