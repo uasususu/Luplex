@@ -272,6 +272,7 @@
         '<circle class="cd" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.5" style="display:none"/>' +
         '<circle cx="' + X(last.t).toFixed(1) + '" cy="' + Y(last.v).toFixed(1) + '" r="3.5" fill="#22c55e"/></svg>';
       var pills = chartRanges.map(function (r) {
+// end of part 1of6forappviews1
         return '<button class="cpill' + (r[0] === range ? ' on' : '') + '" data-r="' + r[0] + '">' + esc(r[0] === 'ALL' ? t('explore.all') : r[0]) + '</button>';
       }).join('');
       var badge = v.badge ? '<span class="cbadge ' + (v.delta >= 0 ? 'up' : 'down') + '">' + esc(v.badge) + '</span>' : '';
@@ -377,7 +378,7 @@
     page('explore', l.title,
             '<div class="imgwrap tall">' + slidesHtml(l.images, true) + detailHeart + shareBtn + '</div>' +
       '<div class="spread" style="margin-top:10px"><span class="price">' + esc(money(l.price_cents)) + ' / ' + esc(t('per.' + l.period)) + '</span><span class="muted">' + esc(cityLabel(l.city)) + '</span></div>' +
-      '<p class="muted">' + esc(t('l.host')) + ': ' + esc(l.host_name) + (l.host_verified ? verifiedBadge() : '') + '</p>' +
+      (mine ? '<p class="muted">' + esc(t('l.host')) + ': ' + esc(l.host_name) + (l.host_verified ? verifiedBadge() : '') + '</p>' : '') +
                '<div id="hstat"></div>' +
                (postedDate(l.created_at) ? '<p class="muted dt">' + icon('calendar') + esc(t('l.posted', { d: postedDate(l.created_at) })) + '</p>' : '') +
       '<p class="pre" style="margin:12px 0">' + esc(l.description) + '</p>' + contactHtml + bookHtml +
@@ -391,6 +392,7 @@
     var blk = $('#blk');
     if (blk) {
       blk.addEventListener('click', async function () {
+// end of part 2of6forappviews1
         if (!window.confirm(t('l.blockAsk'))) { return; }
         var ok = await guard(function () { return rpcVoid('block_user', { p_user_id: l.host_id }); });
         if (ok !== null) { history.back(); }
@@ -399,27 +401,42 @@
     bindHearts(app);
     bindSlides(app);
     bindFeature(l, p, fprice);
-            if (!mine) {
+    if (!mine) {
       var ar0 = (typeof lang !== 'undefined' && lang === 'ar');
       var dotRow = function (txt) { return '<div style="display:flex;gap:10px;align-items:flex-start;margin:7px 0"><i style="width:8px;height:8px;border-radius:50%;background:var(--accent2);flex:none;margin-top:8px"></i><span>' + esc(txt) + '</span></div>'; };
+      var hostInit = String(l.host_name || '?').charAt(0).toUpperCase();
+      var avatarUrl = '';
+      var lastBits = [];
+      var avatarHtml = function () {
+        var base = 'width:48px;height:48px;border-radius:50%;flex:none;';
+        return avatarUrl
+          ? '<img alt="" src="' + esc(avatarUrl) + '" style="' + base + 'object-fit:cover;background:var(--card2)">'
+          : '<span style="' + base + 'display:flex;align-items:center;justify-content:center;background:var(--accent2-soft);color:var(--accent2);font-weight:700;font-size:20px">' + esc(hostInit) + '</span>';
+      };
       var drawSafety = function (bits) {
         var box = $('#hstat');
         if (!box) { return; }
+        lastBits = bits;
         var tips = ar0
           ? ['لا تدفع أي مبلغ قبل أن ترى المكان.', 'الأسماء والحسابات غير موثّقة بالهوية. إذا بدا أحدهم منتحلاً شخصية غيره، فأبلغ عنه.', 'اتفق على كل شيء كتابةً.']
           : ['Never pay before you have seen the place.', 'Names and profiles are not ID-checked. If someone seems to be pretending to be someone else, report them.', 'Keep what you agree in writing.'];
-        box.innerHTML = '<div class="card" style="margin:10px 0"><b>' + esc(ar0 ? 'النشاط والأمان' : 'Activity and safety') + '</b>' +
-          (bits.length ? '<div style="margin-top:6px">' + bits.map(dotRow).join('') + '</div>' : '') +
-          '<div class="muted" style="margin-top:8px;font-size:13px">' + tips.map(dotRow).join('') + '</div></div>';
+        box.innerHTML = '<div style="display:flex;flex-direction:column;gap:16px;margin:16px 0">' +
+          '<div class="card"><div style="display:flex;gap:12px;align-items:center">' + avatarHtml() +
+          '<div><b>' + esc(l.host_name) + '</b>' + (l.host_verified ? verifiedBadge() : '') + '<div class="muted" style="font-size:13px">' + esc(ar0 ? 'المالك' : 'Host') + '</div></div></div>' +
+          (bits.length ? '<div style="margin-top:8px">' + bits.map(dotRow).join('') + '</div>' : '') + '</div>' +
+          '<div class="card"><b>' + esc(ar0 ? 'نصائح الأمان' : 'Safety tips') + '</b><div class="muted" style="margin-top:6px;font-size:14px">' + tips.map(dotRow).join('') + '</div></div></div>';
       };
       var proBit = ar0 ? 'مضيف محترف (حالة مدفوعة، وليست فحصاً للهوية)' : 'Pro host (a paid status, not an ID check)';
       drawSafety(l.host_verified ? [proBit] : []);
+      rpc('host_avatar', { p_host: l.host_id }).then(function (u) {
+        if (u) { avatarUrl = u; drawSafety(lastBits); }
+      }).catch(function () { /* optional */ });
       rpc('host_stats', { p_host: l.host_id }).then(function (hs) {
         var bits = [];
         if (!hs) { return; }
         if (l.host_verified) { bits.push(proBit); }
         if (hs.reply_hours != null) { bits.push(hs.reply_hours < 1 ? (ar0 ? 'يرد عادةً خلال ساعة' : 'Usually replies within an hour') : (ar0 ? 'يرد عادةً خلال ' + hs.reply_hours + ' ساعة' : 'Usually replies within ' + hs.reply_hours + ' h')); }
-        if (hs.handled >= 3) { bits.push(ar0 ? 'قبل ' + hs.accepted + ' من ' + hs.handled + ' طلبات' : 'Accepted ' + hs.accepted + ' of ' + hs.handled + ' requests'); }
+        if (hs.handled >= 1) { bits.push(ar0 ? 'قبل ' + hs.accepted + ' من ' + hs.handled + ' طلبات' : 'Accepted ' + hs.accepted + ' of ' + hs.handled + ' requests'); }
         if (hs.last_active) {
           var days = (Date.now() - new Date(hs.last_active).getTime()) / 86400000;
           if (days < 1) { bits.push(ar0 ? 'نشط اليوم' : 'Active today'); } else if (days < 7) { bits.push(ar0 ? 'نشط هذا الأسبوع' : 'Active this week'); }
@@ -638,6 +655,7 @@
       saveDismissed(dismissedList().filter(function (x) { return x !== id; }));
       clearTimeout(undoTimer);
       if (bar.parentNode) { bar.parentNode.removeChild(bar); }
+// end of part 3of6forappviews1
            if (state.view && state.view.name === 'bookings') { viewBookings(); } else if (state.view && state.view.name === 'requests') { viewRequests(); }
     });
     undoTimer = setTimeout(function () { if (bar.parentNode) { bar.parentNode.removeChild(bar); } }, 5000);
@@ -884,6 +902,7 @@
   var MORE_I18N = {
     en: {
              'auth.agreeText': 'I have read and agree to the {terms}, the {privacy} and the {refund}, and I confirm that I am 18 or older.',
+// end of part 4of6forappviews1
       'auth.terms': 'Terms of Service',
       'auth.privacy': 'Privacy Policy',
       'auth.refund': 'Refund Policy',
@@ -1128,6 +1147,7 @@
       '<label>' + esc(t('auth.email')) + '</label><input id="email" type="email" autocomplete="email">' +
       '<label>' + esc(t('auth.password')) + '</label><input id="pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '">' +
       (signup ? legalAgreeHtml() : '') +
+// end of part 5of6forappviews1
       '<div class="sp"></div><button class="btn" id="go" style="width:100%">' + esc(signup ? t('auth.signup') : t('auth.login')) + '</button>' +
       '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button>' +
       '</div>';
@@ -1160,12 +1180,15 @@
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { bad.push('#email'); }
           if (pass.length < 6) { bad.push('#pass'); }
           if (bad.length) { lxShake(bad); toast(t('auth.invalid')); btn.disabled = false; return; }
-          var su = await state.sb.auth.signUp({ email: email, password: pass, options: { data: { full_name: name } } });
+          var su = await state.sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: window.location.origin + window.location.pathname, data: { full_name: name } } });
           if (su.error) { toast(su.error.message); btn.disabled = false; return; }
-          if (!su.data.session) { toast(t('auth.checkEmail')); viewAuth('login'); return; }
+          if (!su.data.session) { viewVerifyEmail(email); return; }
         } else {
           var li = await state.sb.auth.signInWithPassword({ email: email, password: pass });
-          if (li.error) { lxShake(['#email', '#pass']); toast(li.error.message); btn.disabled = false; return; }
+          if (li.error) {
+            if (li.error.code === 'email_not_confirmed' || /not confirmed/i.test(li.error.message || '')) { viewVerifyEmail(email); return; }
+            lxShake(['#email', '#pass']); toast(li.error.message); btn.disabled = false; return;
+          }
         }
         await afterLogin();
       } catch (error) {
@@ -1265,11 +1288,48 @@
   }
 
   /* ---------- Chat ---------- */
+  function ensureChatStyles() {
+    if (document.getElementById('lx-chat-css')) { return; }
+    var st = document.createElement('style');
+    st.id = 'lx-chat-css';
+    st.textContent = [
+      '#msgs.wa{display:flex;flex-direction:column;padding:14px 10px 18px;margin:6px -4px 0;border-radius:18px;min-height:46vh;background-color:var(--bg);background-color:color-mix(in srgb,var(--accent2) 8%,var(--bg));background-image:radial-gradient(color-mix(in srgb,var(--text) 9%,transparent) 1.3px,transparent 1.5px);background-size:22px 22px}',
+      '.wab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;column-gap:10px;max-width:80%;padding:7px 11px 6px;border-radius:16px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.1);margin-top:2px}',
+      '.wab.in{align-self:flex-start;background:var(--card);color:var(--text);border:1px solid var(--border)}',
+      '.wab.out{align-self:flex-end;background:var(--accent2);color:var(--on-accent2)}',
+      '.wab.first{margin-top:9px}',
+      '.wab.in.first{border-start-start-radius:5px}',
+      '.wab.out.first{border-start-end-radius:5px}',
+      '.wam{flex:0 1 auto;max-width:100%;white-space:pre-wrap}',
+      '.wat{flex:0 0 auto;font-size:11px;opacity:.7;line-height:1;margin-top:4px}',
+      '.wad{align-self:center;margin:12px 0 6px;padding:4px 12px;border-radius:12px;font-size:12px;background:var(--card);border:1px solid var(--border);color:var(--muted)}',
+      '#composer{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));padding:8px 0 4px;background:linear-gradient(to top,var(--bg) 70%,transparent)}',
+      '.wacomp{display:flex;gap:8px;align-items:center}',
+      '.wacomp input{flex:1;min-width:0;border-radius:24px;padding:12px 16px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:16px}',
+      '.wasend{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent2);color:var(--on-accent2);display:flex;align-items:center;justify-content:center;cursor:pointer}',
+      '.wasend svg{width:22px;height:22px}',
+      '[dir=rtl] .wasend svg{transform:scaleX(-1)}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function chatDayLabel(d) {
+    var now = new Date();
+    var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var b = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var diff = Math.round((b - a) / 86400000);
+    if (diff === 0) { return tf('ch.today', 'Today', 'اليوم'); }
+    if (diff === 1) { return tf('ch.yesterday', 'Yesterday', 'أمس'); }
+    return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium' });
+  }
+
   function viewChat(p) {
     ensureChartStyles();
+    ensureChatStyles();
     page('bookings', p.title, '<div id="msgs">' + spinnerHtml() + '</div>' +
          '<div id="composer"></div>', true);
     var open = p.open;
+    var sig = '';
     async function load() {
       var rows;
       try { rows = await rpc('list_messages', { p_booking_id: p.id }); } catch (error) { return; }
@@ -1277,18 +1337,33 @@
       if (!box) { return; }
       if (rows.length) { open = rows[0].chat_open; }
       var closedEmpty = !open && !rows.length;
-      box.innerHTML = closedEmpty ? '<div class="chat-empty">' + CHAT_CLOSED_ART + '<h3>' + esc(tf('ch.closedTitle', 'Chat closed', 'المحادثة مغلقة')) + '</h3><p class="muted">' + esc(t('ch.closed')) + '</p></div>' : rows.length ? rows.map(function (m) {
-        return '<div class="msg ' + (m.is_mine ? 'me' : '') + '"><div class="muted" style="color:inherit;opacity:.7;font-size:12px">' + esc(m.sender_name) + ' · ' + esc(fmtDateTime(m.created_at)) + '</div>' + esc(m.body) + '</div>';
-      }).join('') : '<p class="muted">' + esc(t('ch.none')) + '</p>';
+      var nowSig = rows.length + '|' + (rows.length ? rows[rows.length - 1].created_at + rows[rows.length - 1].body : '') + '|' + open;
+      if (nowSig !== sig) {
+        var nearBottom = !sig || (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 160);
+        sig = nowSig;
+        var prevMine = null, prevDay = '';
+        box.className = rows.length ? 'wa' : '';
+        box.innerHTML = closedEmpty ? '<div class="chat-empty">' + CHAT_CLOSED_ART + '<h3>' + esc(tf('ch.closedTitle', 'Chat closed', 'المحادثة مغلقة')) + '</h3><p class="muted">' + esc(t('ch.closed')) + '</p></div>' : rows.length ? rows.map(function (m) {
+          var d = new Date(m.created_at);
+          var day = d.toDateString();
+          var html = '';
+          if (day !== prevDay) { html += '<div class="wad">' + esc(chatDayLabel(d)) + '</div>'; }
+          var first = day !== prevDay || prevMine !== !!m.is_mine;
+          prevDay = day;
+          prevMine = !!m.is_mine;
+          return html + '<div class="wab ' + (m.is_mine ? 'out' : 'in') + (first ? ' first' : '') + '"><span class="wam">' + esc(m.body) + '</span><span class="wat">' + esc(d.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' })) + '</span></div>';
+        }).join('') : '<p class="muted">' + esc(t('ch.none')) + '</p>';
+        if (nearBottom && rows.length) { window.scrollTo(0, document.documentElement.scrollHeight); }
+      }
       var comp = $('#composer');
       if (open) {
         if (!comp.firstChild) {
-          comp.innerHTML = '<div class="searchbar" style="margin-top:10px"><input id="mtext" maxlength="500" placeholder="' + esc(t('ch.placeholder')) + '"><button class="btn small" id="msend">' + esc(t('ch.send')) + '</button></div>';
+          comp.innerHTML = '<div class="wacomp"><input id="mtext" maxlength="500" placeholder="' + esc(t('ch.placeholder')) + '"><button class="wasend" id="msend" data-ic="1" type="button" aria-label="' + esc(t('ch.send')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>';
           var send = async function () {
             var txt = $('#mtext').value.trim();
             if (!txt) { return; }
             var ok = await guard(function () { return rpc('send_message', { p_booking_id: p.id, p_body: txt }); });
-            if (ok) { $('#mtext').value = ''; load(); }
+            if (ok) { $('#mtext').value = ''; sig = ''; load(); }
           };
           $('#msend').addEventListener('click', send);
           $('#mtext').addEventListener('keydown', function (e) { if (e.key === 'Enter') { send(); } });
@@ -1319,3 +1394,4 @@
     });
   }
 // END OF FILE app_views1.js 
+// end of part 6of6forappviews1
