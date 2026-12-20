@@ -15,7 +15,7 @@ I18N.en = {
       'explore.none': 'No listings found.', 'explore.price': 'Price range', 'explore.any': 'Any',
       'per.NIGHT': 'night', 'per.MONTH': 'month', 'per.YEAR': 'year',
       'tab.NIGHT': 'Nightly', 'tab.MONTH': 'Monthly', 'tab.YEAR': 'Yearly',
-      'l.host': 'Host', 'l.verified': 'Verified', 'l.contact': 'Host contact', 'l.contactHidden': 'Shown only while you have an active booking.',
+            'l.host': 'Host', 'l.verified': 'Pro host', 'l.contact': 'Host contact', 'l.contactHidden': 'Shown only while you have an active booking.',
       'l.reviews': 'Reviews', 'l.noReviews': 'No reviews yet.', 'l.book': 'Book this property', 'l.start': 'Start date',
       'l.units': 'How many', 'l.total': 'Total', 
       'l.confirmBook': 'Confirm and pay from wallet', 'l.own': 'This is your listing.',
