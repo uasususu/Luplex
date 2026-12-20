@@ -399,19 +399,35 @@
     bindHearts(app);
     bindSlides(app);
     bindFeature(l, p, fprice);
-        if (!mine) {
+            if (!mine) {
+      var ar0 = (typeof lang !== 'undefined' && lang === 'ar');
+      var dotRow = function (txt) { return '<div style="display:flex;gap:10px;align-items:flex-start;margin:7px 0"><i style="width:8px;height:8px;border-radius:50%;background:var(--accent2);flex:none;margin-top:8px"></i><span>' + esc(txt) + '</span></div>'; };
+      var drawSafety = function (bits) {
+        var box = $('#hstat');
+        if (!box) { return; }
+        var tips = ar0
+          ? ['لا تدفع أي مبلغ قبل أن ترى المكان.', 'الأسماء والحسابات غير موثّقة بالهوية. إذا بدا أحدهم منتحلاً شخصية غيره، فأبلغ عنه.', 'اتفق على كل شيء كتابةً.']
+          : ['Never pay before you have seen the place.', 'Names and profiles are not ID-checked. If someone seems to be pretending to be someone else, report them.', 'Keep what you agree in writing.'];
+        box.innerHTML = '<div class="card" style="margin:10px 0"><b>' + esc(ar0 ? 'النشاط والأمان' : 'Activity and safety') + '</b>' +
+          (bits.length ? '<div style="margin-top:6px">' + bits.map(dotRow).join('') + '</div>' : '') +
+          '<div class="muted" style="margin-top:8px;font-size:13px">' + tips.map(dotRow).join('') + '</div></div>';
+      };
+      var proBit = ar0 ? 'مضيف محترف (حالة مدفوعة، وليست فحصاً للهوية)' : 'Pro host (a paid status, not an ID check)';
+      drawSafety(l.host_verified ? [proBit] : []);
       rpc('host_stats', { p_host: l.host_id }).then(function (hs) {
-        var box = $('#hstat'), ar = (typeof lang !== 'undefined' && lang === 'ar'), bits = [];
-        if (!box || !hs) { return; }
-        if (hs.reply_hours != null) { bits.push(hs.reply_hours < 1 ? (ar ? 'يرد عادةً خلال ساعة' : 'Usually replies within an hour') : (ar ? 'يرد عادةً خلال ' + hs.reply_hours + ' ساعة' : 'Usually replies within ' + hs.reply_hours + ' h')); }
-        if (hs.handled >= 3) { bits.push(ar ? 'قبل ' + hs.accepted + ' من ' + hs.handled + ' طلبات' : 'Accepted ' + hs.accepted + ' of ' + hs.handled + ' requests'); }
+        var bits = [];
+        if (!hs) { return; }
+        if (l.host_verified) { bits.push(proBit); }
+        if (hs.reply_hours != null) { bits.push(hs.reply_hours < 1 ? (ar0 ? 'يرد عادةً خلال ساعة' : 'Usually replies within an hour') : (ar0 ? 'يرد عادةً خلال ' + hs.reply_hours + ' ساعة' : 'Usually replies within ' + hs.reply_hours + ' h')); }
+        if (hs.handled >= 3) { bits.push(ar0 ? 'قبل ' + hs.accepted + ' من ' + hs.handled + ' طلبات' : 'Accepted ' + hs.accepted + ' of ' + hs.handled + ' requests'); }
         if (hs.last_active) {
           var days = (Date.now() - new Date(hs.last_active).getTime()) / 86400000;
-          if (days < 1) { bits.push(ar ? 'نشط اليوم' : 'Active today'); } else if (days < 7) { bits.push(ar ? 'نشط هذا الأسبوع' : 'Active this week'); }
+          if (days < 1) { bits.push(ar0 ? 'نشط اليوم' : 'Active today'); } else if (days < 7) { bits.push(ar0 ? 'نشط هذا الأسبوع' : 'Active this week'); }
         }
-        box.innerHTML = bits.length ? '<p class="muted" style="margin:4px 0">' + bits.map(esc).join(' \u00b7 ') + '</p>' : '';
+        drawSafety(bits);
       }).catch(function () { /* optional */ });
     }
+    
     var shr = $('#shr');
     if (shr) {
       shr.addEventListener('click', async function (e) {
@@ -1159,6 +1175,51 @@
     });
   }
 
+  function viewVerifyEmail(email) {
+    ensureAuthStyles();
+    app.innerHTML =
+      '<div class="authwrap">' +
+      '<div class="authtop">' + themeButtonHtml('themeA') + '<button class="btn small ghost" id="langBtn">' + (lang === 'ar' ? 'EN' : 'عربي') + '</button></div>' +
+      '<div class="authhero">' + LUPLEX_ART + '</div>' +
+      '<h1>' + esc(tf('ve.title', 'Check your email', 'تحقق من بريدك')) + '</h1>' +
+      '<p class="muted authsub">' + esc(tf('ve.text', 'We sent a confirmation link to', 'أرسلنا رابط التأكيد إلى')) + '</p>' +
+      '<p dir="ltr" style="text-align:center;font-weight:700;margin:2px 0 10px;word-break:break-all;color:var(--text)">' + esc(email) + '</p>' +
+      '<p class="muted authsub">' + esc(tf('ve.hint', 'Open it to finish creating your account. Not there? Check your spam folder.', 'افتحه لإكمال إنشاء حسابك. لم يصلك؟ تحقق من مجلد الرسائل غير المرغوبة.')) + '</p>' +
+      '<div class="sp"></div><button class="btn" id="vresend" style="width:100%"></button>' +
+      '<div class="sp"></div><button class="btn ghost" id="vlogin" style="width:100%">' + esc(tf('ve.done', 'I confirmed it, sign in', 'أكدت بريدي، تسجيل الدخول')) + '</button>' +
+      '<div class="sp"></div><button class="btn ghost" id="vchange" style="width:100%">' + esc(tf('ve.change', 'Use a different email', 'استخدام بريد آخر')) + '</button>' +
+      '</div>';
+    $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewVerifyEmail(email); });
+    $('#themeA').addEventListener('click', function () { toggleTheme(); viewVerifyEmail(email); });
+    $('#vlogin').addEventListener('click', function () { viewAuth('login'); });
+    $('#vchange').addEventListener('click', function () { viewAuth('signup'); });
+    var rb = $('#vresend');
+    var left = 30;
+    function tick() {
+      if (!document.body.contains(rb)) { return; }
+      if (left > 0) {
+        rb.disabled = true;
+        rb.textContent = tf('ve.wait', 'Resend email in {n}s', 'إعادة الإرسال بعد {n} ث').replace('{n}', left);
+        left -= 1;
+        setTimeout(tick, 1000);
+      } else {
+        rb.disabled = false;
+        rb.textContent = tf('ve.resend', 'Resend email', 'إعادة إرسال البريد');
+      }
+    }
+    tick();
+    rb.addEventListener('click', async function () {
+      rb.disabled = true;
+      try {
+        var r = await state.sb.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+        if (r.error) { toast(r.error.message); } else { toast(tf('ve.sent', 'Email sent again.', 'تم إرسال البريد مرة أخرى.')); }
+      } catch (e) { toast(errMsg(e)); }
+      left = 60;
+      tick();
+    });
+  }
+
+
   function viewPhone() {
     ensureAuthStyles();
     page('explore', t('phone.title'),
@@ -1257,76 +1318,4 @@
       }
     });
   }
-// END OF FILE app_views1.js
-  function viewVerifyEmail(email) {
-    ensureAuthStyles();
-    app.innerHTML =
-      '<div class="authwrap">' +
-      '<div class="authtop">' + themeButtonHtml('themeA') + '<button class="btn small ghost" id="langBtn">' + (lang === 'ar' ? 'EN' : 'عربي') + '</button></div>' +
-      '<div class="authhero">' + LUPLEX_ART + '</div>' +
-      '<h1>' + esc(tf('ve.title', 'Check your email', 'تحقق من بريدك')) + '</h1>' +
-      '<p class="muted authsub">' + esc(tf('ve.text', 'We sent a confirmation link to', 'أرسلنا رابط التأكيد إلى')) + '</p>' +
-      '<p dir="ltr" style="text-align:center;font-weight:700;margin:2px 0 10px;word-break:break-all;color:var(--text)">' + esc(email) + '</p>' +
-      '<p class="muted authsub">' + esc(tf('ve.hint', 'Open it to finish creating your account. Not there? Check your spam folder.', 'افتحه لإكمال إنشاء حسابك. لم يصلك؟ تحقق من مجلد الرسائل غير المرغوبة.')) + '</p>' +
-      '<div class="sp"></div><button class="btn" id="vresend" style="width:100%"></button>' +
-      '<div class="sp"></div><button class="btn ghost" id="vlogin" style="width:100%">' + esc(tf('ve.done', 'I confirmed it, sign in', 'أكدت بريدي، تسجيل الدخول')) + '</button>' +
-      '<div class="sp"></div><button class="btn ghost" id="vchange" style="width:100%">' + esc(tf('ve.change', 'Use a different email', 'استخدام بريد آخر')) + '</button>' +
-      '</div>';
-    $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewVerifyEmail(email); });
-    $('#themeA').addEventListener('click', function () { toggleTheme(); viewVerifyEmail(email); });
-    $('#vlogin').addEventListener('click', function () { viewAuth('login'); });
-    $('#vchange').addEventListener('click', function () { viewAuth('signup'); });
-    var rb = $('#vresend');
-    var left = 30;
-    function tick() {
-      if (!document.body.contains(rb)) { return; }
-      if (left > 0) {
-        rb.disabled = true;
-        rb.textContent = tf('ve.wait', 'Resend email in {n}s', 'إعادة الإرسال بعد {n} ث').replace('{n}', left);
-        left -= 1;
-        setTimeout(tick, 1000);
-      } else {
-        rb.disabled = false;
-        rb.textContent = tf('ve.resend', 'Resend email', 'إعادة إرسال البريد');
-      }
-    }
-    tick();
-    rb.addEventListener('click', async function () {
-      rb.disabled = true;
-      try {
-        var r = await state.sb.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
-        if (r.error) { toast(r.error.message); } else { toast(tf('ve.sent', 'Email sent again.', 'تم إرسال البريد مرة أخرى.')); }
-      } catch (e) { toast(errMsg(e)); }
-      left = 60;
-      tick();
-    });
-  }
-
-    if (!mine) {
-      var ar0 = (typeof lang !== 'undefined' && lang === 'ar');
-      var dotRow = function (txt) { return '<div style="display:flex;gap:10px;align-items:flex-start;margin:7px 0"><i style="width:8px;height:8px;border-radius:50%;background:var(--accent2);flex:none;margin-top:8px"></i><span>' + esc(txt) + '</span></div>'; };
-      var drawSafety = function (bits) {
-        var box = $('#hstat');
-        if (!box) { return; }
-        var tips = ar0
-          ? ['لا تدفع أي مبلغ قبل أن ترى المكان.', 'الأسماء والحسابات غير موثّقة بالهوية. إذا بدا أحدهم منتحلاً شخصية غيره، فأبلغ عنه.', 'اتفق على كل شيء كتابةً.']
-          : ['Never pay before you have seen the place.', 'Names and profiles are not ID-checked. If someone seems to be pretending to be someone else, report them.', 'Keep what you agree in writing.'];
-        box.innerHTML = '<div class="card" style="margin:10px 0"><b>' + esc(ar0 ? 'النشاط والأمان' : 'Activity and safety') + '</b>' +
-          (bits.length ? '<div style="margin-top:6px">' + bits.map(dotRow).join('') + '</div>' : '') +
-          '<div class="muted" style="margin-top:8px;font-size:13px">' + tips.map(dotRow).join('') + '</div></div>';
-      };
-      var proBit = ar0 ? 'مضيف محترف (حالة مدفوعة، وليست فحصاً للهوية)' : 'Pro host (a paid status, not an ID check)';
-      drawSafety(l.host_verified ? [proBit] : []);
-      rpc('host_stats', { p_host: l.host_id }).then(function (hs) {
-        var bits = [];
-        if (!hs) { return; }
-        if (l.host_verified) { bits.push(proBit); }
-        if (hs.reply_hours != null) { bits.push(hs.reply_hours < 1 ? (ar0 ? 'يرد عادةً خلال ساعة' : 'Usually replies within an hour') : (ar0 ? 'يرد عادةً خلال ' + hs.reply_hours + ' ساعة' : 'Usually replies within ' + hs.reply_hours + ' h')); }
-        if (hs.handled >= 3) { bits.push(ar0 ? 'قبل ' + hs.accepted + ' من ' + hs.handled + ' طلبات' : 'Accepted ' + hs.accepted + ' of ' + hs.handled + ' requests'); }
-        if (hs.last_active) {
-          var days = (Date.now() - new Date(hs.last_active).getTime()) / 86400000;
-          if (days < 1) { bits.push(ar0 ? 'نشط اليوم' : 'Active today'); } else if (days < 7) { bits.push(ar0 ? 'نشط هذا الأسبوع' : 'Active this week'); }
-        }
-        drawSafety(bits);
-      }).catch(function () { /* optional */ });
-    }
+// END OF FILE app_views1.js 
