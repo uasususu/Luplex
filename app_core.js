@@ -325,7 +325,34 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
   }
 
   /* ---------- Explore ---------- */
-  async function fetchListings(f) {
+    /* Fair ranking: featured first (they are labelled), then a mix of freshness, rating and a little luck. */
+  var RANK_SEED = Math.floor(Math.random() * 1000000);
+  function rankNoise(id) {
+    var h = RANK_SEED, s = String(id);
+    for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) % 1000003; }
+    return h / 1000003;
+  }
+  function isFeat(l) { return !!l.featured_until && !l.featured_hidden && l.status !== 'RENTED'; }
+  function rankScore(l) {
+    var age = Math.max(0, (Date.now() - new Date(l.created_at).getTime()) / 86400000);
+    var fresh = Math.exp(-age / 14);
+    var cnt = Number(l.review_count) || 0, avg = Number(l.avg_rating) || 0;
+    var rate = cnt > 0 ? ((avg * cnt + 12) / (cnt + 3)) / 5 : 0.7;
+    var s = 0.45 * fresh + 0.35 * rate + (l.host_verified ? 0.08 : 0) + 0.25 * rankNoise(l.id);
+    if (l.status === 'RENTED') { s -= 10; }
+    if (isFeat(l)) { s += 0.4; }
+    return s;
+  }
+  function rankListings(rows) {
+    var feat = rows.filter(isFeat).sort(function (a, b) { return rankNoise(b.id) - rankNoise(a.id); });
+    var top = feat.slice(0, 3);
+    var rest = rows.filter(function (r) { return top.indexOf(r) < 0; })
+      .map(function (r) { return { r: r, s: rankScore(r) }; })
+      .sort(function (a, b) { return b.s - a.s; })
+      .map(function (x) { return x.r; });
+    return top.concat(rest);
+  }
+async function fetchListings(f) {
     var attempts = [
       { p_city: f.city || null, p_period: f.period || null, p_min_cents: f.min, p_max_cents: f.max, p_search: f.search || null, p_only_liked: f.liked === true },
       { p_city: f.city || f.search || null, p_period: f.period || null, p_min_cents: f.min, p_max_cents: f.max },
@@ -340,7 +367,7 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
     if (res.error) { throw res.error; }
     var rows = res.data || [];
     rows.forEach(function (r) { state.cache[r.id] = r; });
-    return rows;
+        return rankListings(rows);
   }
 
   function cardHtml(l) {
