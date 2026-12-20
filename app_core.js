@@ -41,6 +41,8 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
     document.getElementById('offTitle').textContent = t('off.title');
     document.getElementById('offMsg').textContent = t('off.msg');
     document.getElementById('offRetry').textContent = t('retry');
+        var offArt = document.getElementById('offArt');
+    if (offArt && window.OFFLINE_ART) { offArt.innerHTML = window.OFFLINE_ART; } 
   }
 
   function esc(s) {
@@ -177,6 +179,8 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
   }
 
   function page(active, title, body, showBack) {
+        document.body.classList.remove('chatmode');
+    app.style.height = '';
     app.innerHTML =
       '<div class="top"><div class="row">' +
       (showBack ? '<button class="btn small ghost" id="backBtn">←</button>' : '') +
