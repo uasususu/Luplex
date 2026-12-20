@@ -255,7 +255,7 @@
         var gy = PT + i / 4 * (H - PT - PB), gx = PL + i / 4 * (W - PL - PR);
         grid += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/>' +
           '<line x1="' + gx.toFixed(1) + '" x2="' + gx.toFixed(1) + '" y1="' + PT + '" y2="' + base + '" stroke="currentColor" stroke-opacity=".08"/>' +
-// end of part 1of6forappviews1
+// end of part 1of7forappviews1
                 '<text x="' + (W - PR + 4) + '" y="' + (gy + 3).toFixed(1) + '" font-size="9" fill="currentColor" fill-opacity=".6">' + esc(axisFmt(hi - i / 4 * (hi - lo))) + '</text>';
       }
       var line = pts.map(function (p, j) { return (j ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join(' ');
@@ -272,7 +272,6 @@
         '<circle class="cd" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.5" style="display:none"/>' +
         '<circle cx="' + X(last.t).toFixed(1) + '" cy="' + Y(last.v).toFixed(1) + '" r="3.5" fill="#22c55e"/></svg>';
       var pills = chartRanges.map(function (r) {
-// end of part 1of6forappviews1
         return '<button class="cpill' + (r[0] === range ? ' on' : '') + '" data-r="' + r[0] + '">' + esc(r[0] === 'ALL' ? t('explore.all') : r[0]) + '</button>';
       }).join('');
       var badge = v.badge ? '<span class="cbadge ' + (v.delta >= 0 ? 'up' : 'down') + '">' + esc(v.badge) + '</span>' : '';
@@ -351,10 +350,10 @@
       ? '<div class="card"><b>' + esc(t('l.contact')) + '</b><p>' + esc(contact[0].full_name) + '</p><p>' + esc(contact[0].email) + '</p><p dir="ltr">' + esc(contact[0].phone) + '</p></div>'
       : '<div class="card muted"><b>' + esc(t('l.contact')) + '</b><br>' + esc(t('l.contactHidden')) + '</div>';
     var revHtml = reviews && reviews.length ? reviews.map(function (r) {
+// end of part 2of7forappviews1
       return '<div class="card"><div class="spread"><b>' + esc(r.author_name) + '</b><span>' + '★'.repeat(r.rating) + '</span></div><p class="pre">' + esc(r.body) + '</p>' +
         (r.status === 'PENDING_HOLD' ? '<p class="muted">' + esc(t('r.pending')) + '</p>' : '') +
         (!r.is_mine ? '<button class="btn small ghost" data-rr="' + esc(r.id) + '">' + esc(t('l.report')) + '</button>' : '') + '</div>';
-// end of part 2of6forappviews1
             }).join('') : '<p class="muted">' + esc(t('l.noReviews')) + '</p>';
 
     var bookHtml = '';
@@ -392,7 +391,6 @@
     var blk = $('#blk');
     if (blk) {
       blk.addEventListener('click', async function () {
-// end of part 2of6forappviews1
         if (!window.confirm(t('l.blockAsk'))) { return; }
         var ok = await guard(function () { return rpcVoid('block_user', { p_user_id: l.host_id }); });
         if (ok !== null) { history.back(); }
@@ -540,6 +538,7 @@
         return '<div class="thumb"><img src="' + s.url + '" alt="">' +
           '<button type="button" class="thumbx" data-rm="' + i + '" aria-label="' + esc(removeLabel) + '">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+// end of part 3of7forappviews1
       }).join('');
     }
 
@@ -610,7 +609,6 @@
   }
 
   /* ---------- Swipe to dismiss expired bookings (stored on this device only) ---------- */
-// end of part 3of6forappviews1
           var memDismissed = [];
   var undoTimer = null;
 
@@ -655,7 +653,6 @@
       saveDismissed(dismissedList().filter(function (x) { return x !== id; }));
       clearTimeout(undoTimer);
       if (bar.parentNode) { bar.parentNode.removeChild(bar); }
-// end of part 3of6forappviews1
            if (state.view && state.view.name === 'bookings') { viewBookings(); } else if (state.view && state.view.name === 'requests') { viewRequests(); }
     });
     undoTimer = setTimeout(function () { if (bar.parentNode) { bar.parentNode.removeChild(bar); } }, 5000);
@@ -785,6 +782,7 @@
       box.innerHTML = rows2.length ? rows2.map(function (a) {
         return '<div class="card spread"><span>' + esc(alertLabel(a)) + '</span><button class="btn small ghost" data-adel="' + esc(a.id) + '" type="button">' + esc(tf('a.del', 'Delete', 'حذف')) + '</button></div>';
       }).join('') : '<div class="empty-col">' + BELL_SVG + '<h3>' + esc(tf('a.none', 'No alerts yet', 'لا توجد تنبيهات بعد')) + '</h3><p class="muted">' + esc(tf('a.noneText', 'Search for something on Explore and tap Notify me. We will tell you when a new listing matches.', 'ابحث عن شيء في الاستكشاف واضغط نبهني. سنخبرك عند ظهور إعلان جديد يطابق بحثك.')) + '</p><button class="btn small" data-go="explore">' + esc(t('empty.explore')) + '</button></div>';
+// end of part 4of7forappviews1
       $$('[data-adel]', box).forEach(function (b) {
         b.addEventListener('click', async function () {
           await guard(function () { return rpcVoid('delete_search', { p_id: b.getAttribute('data-adel') }); });
@@ -843,7 +841,6 @@
       }
       if (pending) { actions += '<button class="btn small ghost" data-rq="chat" data-id="' + esc(b.id) + '">' + esc(t('b.chat')) + '</button>'; }
                     if (dis) { actions += '<button class="btn small ghost" data-rq="dismiss" data-id="' + esc(b.id) + '">' + esc(tf('b.dismiss', 'Dismiss', 'إخفاء')) + '</button>'; }
-// end of part 4of6forappviews1
             return '<div class="bk' + (open ? ' open' : '') + (dis ? ' exp' : '') + '"' + (dis ? ' data-bid="' + esc(b.id) + '"' : '') + '><div class="card lrow click' + (declined ? ' expired' : '') + '" data-tog="1">' + listingThumb(b.listing_id, b.listing_title) +
         '<div class="lm"><span class="lt">' + esc(b.listing_title) + '</span><span class="ld">' + esc(shortDate(b.starts_on)) + '</span></div>' +
         '<span class="badge ' + (pending ? '' : (declined ? 'exp' : 'off')) + '">' + esc(t('b.status.' + b.status)) + '</span>' +
@@ -902,7 +899,6 @@
   var MORE_I18N = {
     en: {
              'auth.agreeText': 'I have read and agree to the {terms}, the {privacy} and the {refund}, and I confirm that I am 18 or older.',
-// end of part 4of6forappviews1
       'auth.terms': 'Terms of Service',
       'auth.privacy': 'Privacy Policy',
       'auth.refund': 'Refund Policy',
@@ -1018,6 +1014,7 @@
       'act.title': 'Activity',
       'act.none': 'No activity yet',
       'act.noneText': 'When someone saves your listing, you will see it here.',
+// end of part 5of7forappviews1
       'act.save1': '1 save',
       'act.saveN': '{n} saves',
       'act.new': '{n} new',
@@ -1084,7 +1081,6 @@
       '.author:before,.author:after{content:"";flex:1;height:1px;background:rgba(128,128,128,.4)}',
       '#phone{direction:ltr;text-align:left}'
     ].join('');
-// end of part 5of6forappviews1
               document.head.appendChild(st);
   }
   ensureAuthStyles();
@@ -1147,7 +1143,6 @@
       '<label>' + esc(t('auth.email')) + '</label><input id="email" type="email" autocomplete="email">' +
       '<label>' + esc(t('auth.password')) + '</label><input id="pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '">' +
       (signup ? legalAgreeHtml() : '') +
-// end of part 5of6forappviews1
       '<div class="sp"></div><button class="btn" id="go" style="width:100%">' + esc(signup ? t('auth.signup') : t('auth.login')) + '</button>' +
       '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button>' +
       '</div>';
@@ -1214,6 +1209,7 @@
       '</div>';
     $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewVerifyEmail(email); });
     $('#themeA').addEventListener('click', function () { toggleTheme(); viewVerifyEmail(email); });
+// end of part 6of7forappviews1
     $('#vlogin').addEventListener('click', function () { viewAuth('login'); });
     $('#vchange').addEventListener('click', function () { viewAuth('signup'); });
     var rb = $('#vresend');
@@ -1308,7 +1304,16 @@
       '.wacomp input{flex:1;min-width:0;border-radius:24px;padding:12px 16px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:16px}',
       '.wasend{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent2);color:var(--on-accent2);display:flex;align-items:center;justify-content:center;cursor:pointer}',
       '.wasend svg{width:22px;height:22px}',
-      '[dir=rtl] .wasend svg{transform:scaleX(-1)}'
+      '[dir=rtl] .wasend svg{transform:scaleX(-1)}',
+      'body.chatmode{overflow:hidden}',
+      'body.chatmode nav{display:none}',
+      'body.chatmode #app{display:flex;flex-direction:column;height:100dvh;padding:10px 14px 0;box-sizing:border-box;overflow:hidden}',
+      'body.chatmode .top{flex:0 0 auto}',
+      'body.chatmode #backBtn + h1{font-size:19px;-webkit-line-clamp:1}',
+      'body.chatmode #msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:0}',
+      'body.chatmode #msgs.wa{min-height:0}',
+      'body.chatmode #composer{flex:0 0 auto;position:static;background:none;padding:8px 0 calc(10px + env(safe-area-inset-bottom))}',
+      '.chat-none{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--muted);text-align:center;padding:24px}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -1323,11 +1328,34 @@
     return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium' });
   }
 
+  function fitChat() {
+    if (!document.body.classList.contains('chatmode')) { return; }
+    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    app.style.height = h + 'px';
+    window.scrollTo(0, 0);
+    var m = $('#msgs');
+    if (m && document.activeElement && document.activeElement.id === 'mtext') { m.scrollTop = m.scrollHeight; }
+  }
+  var chatFitBound = false;
+  function enterChatMode() {
+    document.body.classList.add('chatmode');
+    fitChat();
+    if (!chatFitBound) {
+      chatFitBound = true;
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fitChat);
+        window.visualViewport.addEventListener('scroll', fitChat);
+      }
+      window.addEventListener('resize', fitChat);
+    }
+  }
+
   function viewChat(p) {
     ensureChartStyles();
     ensureChatStyles();
     page('bookings', p.title, '<div id="msgs">' + spinnerHtml() + '</div>' +
          '<div id="composer"></div>', true);
+    enterChatMode();
     var open = p.open;
     var sig = '';
     async function load() {
@@ -1339,7 +1367,7 @@
       var closedEmpty = !open && !rows.length;
       var nowSig = rows.length + '|' + (rows.length ? rows[rows.length - 1].created_at + rows[rows.length - 1].body : '') + '|' + open;
       if (nowSig !== sig) {
-        var nearBottom = !sig || (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 160);
+        var nearBottom = !sig || (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
         sig = nowSig;
         var prevMine = null, prevDay = '';
         box.className = rows.length ? 'wa' : '';
@@ -1352,8 +1380,8 @@
           prevDay = day;
           prevMine = !!m.is_mine;
           return html + '<div class="wab ' + (m.is_mine ? 'out' : 'in') + (first ? ' first' : '') + '"><span class="wam">' + esc(m.body) + '</span><span class="wat">' + esc(d.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' })) + '</span></div>';
-        }).join('') : '<p class="muted">' + esc(t('ch.none')) + '</p>';
-        if (nearBottom && rows.length) { window.scrollTo(0, document.documentElement.scrollHeight); }
+        }).join('') : '<div class="chat-none"><svg viewBox="0 0 64 64" width="84" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke:var(--accent2)"><path d="M10 14h30a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H24l-9 8v-8h-5a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"/><path d="M47 26h7a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5h-3v7l-8-7h-9" style="stroke:var(--muted)"/></svg><p class="muted">' + esc(t('ch.none')) + '</p></div>';
+        if (nearBottom && rows.length) { box.scrollTop = box.scrollHeight; }
       }
       var comp = $('#composer');
       if (open) {
@@ -1394,4 +1422,4 @@
     });
   }
 // END OF FILE app_views1.js 
-// end of part 6of6forappviews1
+
