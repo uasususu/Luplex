@@ -496,7 +496,8 @@
       return;
     }
     if (!window.supabase) {
-      app.innerHTML = '<div class="card"><p>' + esc(t('off.msg')) + '</p></div>';
+            app.innerHTML = '<div class="chat-empty">' + window.OFFLINE_ART + '<h3>' + esc(t('off.title')) + '</h3><p class="muted">' + esc(t('off.msg')) + '</p><button class="btn" id="offReload">' + esc(t('retry')) + '</button></div>';
+      $('#offReload').addEventListener('click', function () { location.reload(); });
       return;
     }
     state.sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
