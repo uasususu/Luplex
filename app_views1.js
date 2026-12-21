@@ -255,7 +255,6 @@
         var gy = PT + i / 4 * (H - PT - PB), gx = PL + i / 4 * (W - PL - PR);
         grid += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/>' +
           '<line x1="' + gx.toFixed(1) + '" x2="' + gx.toFixed(1) + '" y1="' + PT + '" y2="' + base + '" stroke="currentColor" stroke-opacity=".08"/>' +
-// end of part 1of7forappviews1
                 '<text x="' + (W - PR + 4) + '" y="' + (gy + 3).toFixed(1) + '" font-size="9" fill="currentColor" fill-opacity=".6">' + esc(axisFmt(hi - i / 4 * (hi - lo))) + '</text>';
       }
       var line = pts.map(function (p, j) { return (j ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join(' ');
@@ -264,6 +263,7 @@
       var subDefault = lab(t0) + ' – ' + lab(tN);
       var svg = '<svg class="chartsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img">' +
         '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".35"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>' + grid +
+// end of part 1of7forappviews1
         '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
         '<path d="' + line + '" fill="none" stroke="#22c55e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
         '<text x="' + PL + '" y="' + (H - 5) + '" font-size="9" fill="currentColor" fill-opacity=".6">' + esc(lab(t0)) + '</text>' +
@@ -331,6 +331,70 @@
 
 
   /* ---------- Listing detail ---------- */
+  async function viewHost(p) {
+    if (typeof ensureProfileStyles === 'function') { ensureProfileStyles(); }
+    page('explore', '', spinnerHtml(), true);
+    var ar = (typeof lang !== 'undefined' && lang === 'ar');
+    var rows = await guard(function () { return fetchListings({ city: '', period: '', min: null, max: null }); });
+    var mine = (rows || []).filter(function (x) { return x.host_id === p.id; });
+    mine.sort(function (a, b) { return (a.status === 'RENTED' ? 1 : 0) - (b.status === 'RENTED' ? 1 : 0); });
+    var name = p.name || (mine[0] && mine[0].host_name) || '?';
+    var pro = mine.length ? !!mine[0].host_verified : false;
+    var res = await Promise.all([
+      rpc('host_avatar', { p_host: p.id }).catch(function () { return null; }),
+      rpc('host_stats', { p_host: p.id }).catch(function () { return null; }),
+      rpc('host_joined', { p_host: p.id }).catch(function () { return null; })
+    ]);
+    var av = res[0], hs = res[1], joined = res[2];
+    var bits = [];
+    if (pro) { bits.push(ar ? 'مضيف محترف (حالة مدفوعة، وليست فحصاً للهوية)' : 'Pro host (a paid status, not an ID check)'); }
+    if (hs) {
+      if (hs.reply_hours != null) { bits.push(hs.reply_hours < 1 ? (ar ? 'يرد عادةً خلال ساعة' : 'Usually replies within an hour') : (ar ? 'يرد عادةً خلال ' + hs.reply_hours + ' ساعات' : 'Usually replies within ' + hs.reply_hours + ' h')); }
+      if (hs.handled >= 1) { bits.push(ar ? 'قبل ' + hs.accepted + ' من ' + hs.handled + ' طلبات' : 'Accepted ' + hs.accepted + ' of ' + hs.handled + ' requests'); }
+      if (hs.last_active) {
+        var days = (Date.now() - new Date(hs.last_active).getTime()) / 86400000;
+        if (days < 1) { bits.push(ar ? 'نشط اليوم' : 'Active today'); } else if (days < 7) { bits.push(ar ? 'نشط هذا الأسبوع' : 'Active this week'); }
+      }
+    }
+    if (joined) { bits.push((ar ? 'انضم في ' : 'Joined ') + new Date(joined).toLocaleDateString(ar ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' })); }
+    var self = p.id === state.user.id;
+    var availN = mine.filter(function (x) { return x.status !== 'RENTED'; }).length;
+    var cells = mine.map(function (l) {
+      var img = (l.images && l.images[0]) || '';
+      return '<div class="pfcell" data-ml="' + esc(l.id) + '" role="button" aria-label="' + esc(l.title) + '">' +
+        (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : esc(String(l.title || '?').charAt(0).toUpperCase())) +
+        '<span class="pfprice">' + esc(money(l.price_cents)) + '</span>' +
+        (l.status === 'RENTED' ? '<span class="pfoff">' + esc(ar ? 'مؤجر' : 'Rented') + '</span>' : '') + '</div>';
+    }).join('');
+    var gridIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+// end of part 2of7forappviews1
+    page('explore', '',
+      '<div class="pfhead"><div class="pfav" style="cursor:default">' +
+      (av ? '<img alt="" src="' + esc(av) + '">' : '<span>' + esc(String(name).charAt(0).toUpperCase()) + '</span>') + '</div>' +
+      '<div class="pfstats">' +
+      '<div><b>' + mine.length + '</b><span>' + esc(ar ? 'الإعلانات' : 'Listings') + '</span></div>' +
+      '<div><b>' + availN + '</b><span>' + esc(ar ? 'متاح' : 'Available') + '</span></div>' +
+      '<div><b>' + (mine.length - availN) + '</b><span>' + esc(ar ? 'مؤجر' : 'Rented') + '</span></div>' +
+      '</div></div>' +
+      '<div class="pfname"><span>' + esc(name) + '</span>' + (pro ? verifiedBadge() : '') + '</div>' +
+      (pro ? '<div class="vpill">' + esc(bits[0]) + '</div>' : '') +
+      (bits.length - (pro ? 1 : 0) > 0 ? '<div class="muted" style="margin:10px 2px 0;font-size:14px;line-height:1.7">' + esc(bits.slice(pro ? 1 : 0).join('  \u00b7  ')) + '</div>' : '') +
+      (self ? '' : '<div class="row" style="margin-top:12px"><button class="btn small danger" id="hblk">' + esc(t('l.block')) + '</button></div>') +
+      '<div class="pftabs"><button class="pftab on" style="cursor:default">' + gridIcon + '<span>' + esc(ar ? 'الإعلانات' : 'Listings') + '</span></button></div>' +
+      (mine.length ? '<div class="pfgrid">' + cells + '</div>' : '<div class="card muted">' + esc(ar ? 'لا توجد إعلانات حالياً.' : 'No listings right now.') + '</div>'), true);
+    $$('[data-ml]', app).forEach(function (c) {
+      c.addEventListener('click', function () { go('listing', { id: c.getAttribute('data-ml') }); });
+    });
+    var hb = $('#hblk');
+    if (hb) {
+      hb.addEventListener('click', async function () {
+        if (!window.confirm(t('l.blockAsk'))) { return; }
+        var ok = await guard(function () { return rpcVoid('block_user', { p_user_id: p.id }); });
+        if (ok !== null) { history.back(); }
+      });
+    }
+  }
+
   async function viewListing(p) {
     page('explore', '', spinnerHtml(), true);
     var l = state.cache[p.id];
@@ -350,7 +414,6 @@
       ? '<div class="card"><b>' + esc(t('l.contact')) + '</b><p>' + esc(contact[0].full_name) + '</p><p>' + esc(contact[0].email) + '</p><p dir="ltr">' + esc(contact[0].phone) + '</p></div>'
       : '<div class="card muted"><b>' + esc(t('l.contact')) + '</b><br>' + esc(t('l.contactHidden')) + '</div>';
     var revHtml = reviews && reviews.length ? reviews.map(function (r) {
-// end of part 2of7forappviews1
       return '<div class="card"><div class="spread"><b>' + esc(r.author_name) + '</b><span>' + '★'.repeat(r.rating) + '</span></div><p class="pre">' + esc(r.body) + '</p>' +
         (r.status === 'PENDING_HOLD' ? '<p class="muted">' + esc(t('r.pending')) + '</p>' : '') +
         (!r.is_mine ? '<button class="btn small ghost" data-rr="' + esc(r.id) + '">' + esc(t('l.report')) + '</button>' : '') + '</div>';
@@ -405,6 +468,7 @@
       var hostInit = String(l.host_name || '?').charAt(0).toUpperCase();
       var avatarUrl = '';
       var lastBits = [];
+      var joinedTxt = '';
       var avatarHtml = function () {
         var base = 'width:48px;height:48px;border-radius:50%;flex:none;';
         return avatarUrl
@@ -415,19 +479,28 @@
         var box = $('#hstat');
         if (!box) { return; }
         lastBits = bits;
+        bits = bits.concat(joinedTxt ? [joinedTxt] : []);
         var tips = ar0
           ? ['لا تدفع أي مبلغ قبل أن ترى المكان.', 'الأسماء والحسابات غير موثّقة بالهوية. إذا بدا أحدهم منتحلاً شخصية غيره، فأبلغ عنه.', 'اتفق على كل شيء كتابةً.']
           : ['Never pay before you have seen the place.', 'Names and profiles are not ID-checked. If someone seems to be pretending to be someone else, report them.', 'Keep what you agree in writing.'];
         box.innerHTML = '<div style="display:flex;flex-direction:column;gap:16px;margin:16px 0">' +
-          '<div class="card"><div style="display:flex;gap:12px;align-items:center">' + avatarHtml() +
-          '<div><b>' + esc(l.host_name) + '</b>' + (l.host_verified ? verifiedBadge() : '') + '<div class="muted" style="font-size:13px">' + esc(ar0 ? 'المالك' : 'Host') + '</div></div></div>' +
+          '<div class="card"><div data-host="1" style="display:flex;gap:12px;align-items:center;cursor:pointer">' + avatarHtml() +
+          '<div><b>' + esc(l.host_name) + '</b>' + (l.host_verified ? verifiedBadge() : '') + '<div class="muted" style="font-size:13px">' + esc(ar0 ? 'المالك' : 'Host') + '</div></div>' +
+          '<span class="muted" style="margin-inline-start:auto;font-size:26px;line-height:1">' + (ar0 ? '\u2039' : '\u203a') + '</span></div>' +
           (bits.length ? '<div style="margin-top:8px">' + bits.map(dotRow).join('') + '</div>' : '') + '</div>' +
           '<div class="card"><b>' + esc(ar0 ? 'نصائح الأمان' : 'Safety tips') + '</b><div class="muted" style="margin-top:6px;font-size:14px">' + tips.map(dotRow).join('') + '</div></div></div>';
+        var hl = box.querySelector('[data-host]');
+        if (hl) { hl.addEventListener('click', function () { go('host', { id: l.host_id, name: l.host_name }); }); }
       };
       var proBit = ar0 ? 'مضيف محترف (حالة مدفوعة، وليست فحصاً للهوية)' : 'Pro host (a paid status, not an ID check)';
       drawSafety(l.host_verified ? [proBit] : []);
       rpc('host_avatar', { p_host: l.host_id }).then(function (u) {
         if (u) { avatarUrl = u; drawSafety(lastBits); }
+      }).catch(function () { /* optional */ });
+      rpc('host_joined', { p_host: l.host_id }).then(function (d) {
+        if (!d) { return; }
+        joinedTxt = (ar0 ? 'انضم في ' : 'Joined ') + new Date(d).toLocaleDateString(ar0 ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' });
+        drawSafety(lastBits);
       }).catch(function () { /* optional */ });
       rpc('host_stats', { p_host: l.host_id }).then(function (hs) {
         var bits = [];
@@ -498,6 +571,7 @@
       '.thumbs{padding-top:8px;gap:10px}',
       '.thumbs .thumb{position:relative;width:64px;height:64px}',
       '.thumbs .thumb img{display:block}',
+// end of part 3of7forappviews1
       '.thumbx{position:absolute;top:-8px;inset-inline-end:-8px;width:26px;height:26px;border-radius:50%;border:2px solid var(--card);background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}',
       '.thumbx svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}'
     ].join('');
@@ -538,7 +612,6 @@
         return '<div class="thumb"><img src="' + s.url + '" alt="">' +
           '<button type="button" class="thumbx" data-rm="' + i + '" aria-label="' + esc(removeLabel) + '">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
-// end of part 3of7forappviews1
       }).join('');
     }
 
@@ -752,6 +825,7 @@
         '<span class="badge ' + (exp ? 'exp' : (b.status === 'ACCEPTED' ? '' : 'off')) + '">' + esc(exp ? tf('b.expired', 'Expired', 'منتهي') : t('b.status.' + b.status)) + '</span>' +
         '<b class="lr">' + esc(money(b.total_cents)) + '</b></div>' +
         '<div class="card bkmore' + (exp ? ' expired' : '') + '">' + (exp ? '<div class="wmx">' + esc(tf('b.expiredNote', 'Your listing has expired. Please make a new one.', 'انتهت صلاحية إعلانك. يرجى إنشاء إعلان جديد.')) + '</div>' : '') +
+// end of part 4of7forappviews1
         '<div class="muted">' + esc(t('b.role.' + b.my_role)) + ' · ' + esc(b.other_party_name) + '</div>' +
         '<div class="muted">' + esc(t('b.dates', { a: fmtDate(b.starts_on), b: fmtDate(b.ends_on) })) + ' · ' + esc(b.units + ' ' + t('per.' + b.period)) + '</div>' +
         '<div>' + esc(t('l.total')) + ': <b>' + esc(money(b.total_cents)) + '</b></div>' +
@@ -782,7 +856,6 @@
       box.innerHTML = rows2.length ? rows2.map(function (a) {
         return '<div class="card spread"><span>' + esc(alertLabel(a)) + '</span><button class="btn small ghost" data-adel="' + esc(a.id) + '" type="button">' + esc(tf('a.del', 'Delete', 'حذف')) + '</button></div>';
       }).join('') : '<div class="empty-col">' + BELL_SVG + '<h3>' + esc(tf('a.none', 'No alerts yet', 'لا توجد تنبيهات بعد')) + '</h3><p class="muted">' + esc(tf('a.noneText', 'Search for something on Explore and tap Notify me. We will tell you when a new listing matches.', 'ابحث عن شيء في الاستكشاف واضغط نبهني. سنخبرك عند ظهور إعلان جديد يطابق بحثك.')) + '</p><button class="btn small" data-go="explore">' + esc(t('empty.explore')) + '</button></div>';
-// end of part 4of7forappviews1
       $$('[data-adel]', box).forEach(function (b) {
         b.addEventListener('click', async function () {
           await guard(function () { return rpcVoid('delete_search', { p_id: b.getAttribute('data-adel') }); });
@@ -983,6 +1056,7 @@
 
   var BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
   var CAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+// end of part 5of7forappviews1
       
   function emptyStateHtml(kind) {
     var req = kind === 'requests';
@@ -1014,7 +1088,6 @@
       'act.title': 'Activity',
       'act.none': 'No activity yet',
       'act.noneText': 'When someone saves your listing, you will see it here.',
-// end of part 5of7forappviews1
       'act.save1': '1 save',
       'act.saveN': '{n} saves',
       'act.new': '{n} new',
@@ -1203,13 +1276,13 @@
       '<p class="muted authsub">' + esc(tf('ve.text', 'We sent a confirmation link to', 'أرسلنا رابط التأكيد إلى')) + '</p>' +
       '<p dir="ltr" style="text-align:center;font-weight:700;margin:2px 0 10px;word-break:break-all;color:var(--text)">' + esc(email) + '</p>' +
       '<p class="muted authsub">' + esc(tf('ve.hint', 'Open it to finish creating your account. Not there? Check your spam folder.', 'افتحه لإكمال إنشاء حسابك. لم يصلك؟ تحقق من مجلد الرسائل غير المرغوبة.')) + '</p>' +
+// end of part 6of7forappviews1
       '<div class="sp"></div><button class="btn" id="vresend" style="width:100%"></button>' +
       '<div class="sp"></div><button class="btn ghost" id="vlogin" style="width:100%">' + esc(tf('ve.done', 'I confirmed it, sign in', 'أكدت بريدي، تسجيل الدخول')) + '</button>' +
       '<div class="sp"></div><button class="btn ghost" id="vchange" style="width:100%">' + esc(tf('ve.change', 'Use a different email', 'استخدام بريد آخر')) + '</button>' +
       '</div>';
     $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewVerifyEmail(email); });
     $('#themeA').addEventListener('click', function () { toggleTheme(); viewVerifyEmail(email); });
-// end of part 6of7forappviews1
     $('#vlogin').addEventListener('click', function () { viewAuth('login'); });
     $('#vchange').addEventListener('click', function () { viewAuth('signup'); });
     var rb = $('#vresend');
