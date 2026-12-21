@@ -181,6 +181,7 @@
     var isVer = !!(pr.verified_until && new Date(pr.verified_until) > new Date());
     var listings = (mine.data || []);
     var availN = listings.filter(function (l) { return l.status === 'AVAILABLE'; }).length;
+// end of part 1of4forappviews2
     var nm = String(pr.full_name || '');
     var initial = (Array.from(nm.trim())[0] || '?').toUpperCase();
     var um = (state.user && state.user.user_metadata) || {};
@@ -348,6 +349,7 @@
     $$('[data-ub]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var ok = await guard(function () { return rpcVoid('unblock_user', { p_user_id: b.getAttribute('data-ub') }); });
+// end of part 2of4forappviews2
         if (ok !== null) { viewProfile(); }
       });
     });
@@ -463,6 +465,7 @@
     var v = state.view;
     if (Date.now() - (state.pendingAt || 0) > 15000) { refreshRequestBadge(); refreshActivityDot(); }
     if (v.name === 'listing') { viewListing(v.params); }
+    else if (v.name === 'host') { viewHost(v.params); }
     else if (v.name === 'create') { viewCreate(); }
     else if (v.name === 'bookings') { viewBookings(); }
     else if (v.name === 'chat') { viewChat(v.params); }
@@ -542,6 +545,7 @@
 
     /* sticky booking bar */
     '.stickybook{position:fixed;left:0;right:0;z-index:4;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--card);border-top:1px solid var(--border);transform:translateY(0);transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .2s}',
+// end of part 3of4forappviews2
         '.stickybook.hide{transform:translateY(120%);opacity:0;pointer-events:none}',
     '.stickybook .sbp{font-family:"Newsreader",Georgia,serif;font-weight:700;font-size:22px;line-height:1.1;direction:ltr}',
     '.stickybook .sbp small{display:block;font:400 12px Inter,system-ui,sans-serif;color:var(--muted);margin-top:2px}',
@@ -786,3 +790,4 @@
 })();
 
     
+
