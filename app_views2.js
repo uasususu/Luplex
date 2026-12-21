@@ -513,14 +513,6 @@
 (function () {
   'use strict';
 
-  /* ---------- Fonts (Inter + Newsreader for English, system/Cairo for Arabic) ---------- */
-  try {
-    var pc1 = document.createElement('link'); pc1.rel = 'preconnect'; pc1.href = 'https://fonts.googleapis.com';
-    var pc2 = document.createElement('link'); pc2.rel = 'preconnect'; pc2.href = 'https://fonts.gstatic.com'; pc2.crossOrigin = '';
-    var fl = document.createElement('link'); fl.rel = 'stylesheet';
-    fl.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Cairo:wght@400;600;700&display=swap';
-    document.head.appendChild(pc1); document.head.appendChild(pc2); document.head.appendChild(fl);
-  } catch (e) { /* fonts are optional */ }
 
   var css = [
     /* typography */
