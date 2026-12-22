@@ -208,7 +208,7 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
           try { bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
           catch (e) { bitmap = await createImageBitmap(file); }
         } catch (e2) { resolve(null); return; }
-        var MAX = 300 * 1024, TARGET = 280 * 1024, side = 1200;
+                var MAX = 200 * 1024, TARGET = 180 * 1024, side = 1000;
         while (side >= 640) {
           var scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
           var w = Math.max(1, Math.round(bitmap.width * scale));
