@@ -658,7 +658,7 @@
           var blob = await compressImage(files[i]);
           if (!blob) { toast(t('c.badPhoto')); btn.disabled = false; stat.textContent = ''; return; }
           var path = state.user.id + '/' + Date.now() + '_' + i + '.jpg';
-          var up = await state.sb.storage.from('listing-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+                    var up = await state.sb.storage.from('listing-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
           if (up.error) {
             if (/size|large|maximum/i.test(up.error.message || '')) { up.error.message = 'PHOTO_TOO_LARGE'; }
             throw up.error;
