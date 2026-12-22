@@ -181,13 +181,13 @@
     var isVer = !!(pr.verified_until && new Date(pr.verified_until) > new Date());
     var listings = (mine.data || []);
     var availN = listings.filter(function (l) { return l.status === 'AVAILABLE'; }).length;
-// end of part 1of4forappviews2
     var nm = String(pr.full_name || '');
     var initial = (Array.from(nm.trim())[0] || '?').toUpperCase();
     var um = (state.user && state.user.user_metadata) || {};
         var avatar = pr.avatar_url || um.avatar_url || um.picture || '';
 
         var gridHtml = listings.length ? '<div class="pfgrid">' + listings.map(function (l) {
+// end of part 1of4forappviews2
       var img = pfImg(l);
       return '<div class="pfcell" data-ml="' + esc(l.id) + '" role="button" aria-label="' + esc(l.title) + '">' +
         (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : esc(String(l.title || '?').charAt(0).toUpperCase())) +
@@ -199,7 +199,7 @@
 
     var blockedHtml = (blocked && blocked.length) ? '<div class="sgroup">' + blocked.map(function (u) {
       return '<div class="srow">' + stgIcon('ban') + '<span class="slab">' + esc(u.full_name) + '</span><button type="button" class="btn small ghost" data-ub="' + esc(u.user_id) + '">' + esc(t('p.unblock')) + '</button></div>';
-    }).join('') + '</div>' : '<div class="sgroup"><div class="srow"><span class="slab sval">' + esc(t('p.none')) + '</span></div></div>';
+    }).join('') + '</div>' : '<div class="empty-col" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 7.6-7 9.5-4-1.9-7-5.1-7-9.5V6z"/><path d="M8.7 12.2l2.2 2.2 4.4-4.6"/></svg><h3>' + esc(tf('p.noBlocked', 'No blocked users', 'لا يوجد مستخدمون محظورون')) + '</h3><p class="muted">' + esc(tf('p.noBlockedSub', 'People you block will appear here.', 'سيظهر هنا الأشخاص الذين تحظرهم.')) + '</p></div>';
           var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
 
     var gridIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
@@ -349,12 +349,12 @@
     $$('[data-ub]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var ok = await guard(function () { return rpcVoid('unblock_user', { p_user_id: b.getAttribute('data-ub') }); });
-// end of part 2of4forappviews2
         if (ok !== null) { viewProfile(); }
       });
     });
     var adm = $('#adm');
     if (adm) { adm.addEventListener('click', function () { go('admin', { tab: 'disputes' }); }); }
+// end of part 2of4forappviews2
         lxHold($('#del'), async function () {
       var ok = await guard(function () { return rpcVoid('delete_my_account'); });
       if (ok === null) { return; }
@@ -545,11 +545,11 @@
 
     /* sticky booking bar */
     '.stickybook{position:fixed;left:0;right:0;z-index:4;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--card);border-top:1px solid var(--border);transform:translateY(0);transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .2s}',
-// end of part 3of4forappviews2
         '.stickybook.hide{transform:translateY(120%);opacity:0;pointer-events:none}',
     '.stickybook .sbp{font-family:"Newsreader",Georgia,serif;font-weight:700;font-size:22px;line-height:1.1;direction:ltr}',
     '.stickybook .sbp small{display:block;font:400 12px Inter,system-ui,sans-serif;color:var(--muted);margin-top:2px}',
     '[dir=rtl] .stickybook .sbp,[dir=rtl] .stickybook .sbp small{font-family:Cairo,system-ui,sans-serif}',
+// end of part 3of4forappviews2
     '.stickybook button{border:0;border-radius:16px;background:var(--accent2);color:var(--on-accent2);font:700 16px/1 inherit;font-family:inherit;height:52px;padding:0 24px;cursor:pointer}',
     'body.hasSticky #app{padding-bottom:84px}',
 
@@ -578,7 +578,14 @@
     '.heart:active{transform:scale(.88)}',
     '.heart.on svg{animation:lxpop .35s cubic-bezier(.3,1.6,.5,1)}',
     '@keyframes lxpop{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}',
-    '.slides img{transition:opacity .25s}',
+    '.slides.lxs{position:relative;background:var(--card2)}',
+    '.slides.lxs:not(.ld)::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:lxshim 1.25s linear infinite;pointer-events:none}',
+    'html:not([data-theme="light"]) .slides.lxs:not(.ld)::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent)}',
+    '@keyframes lxshim{to{transform:translateX(100%)}}',
+    '.slides img.lxi{opacity:0;transition:opacity .3s ease;animation:lxreveal .01s linear 4s forwards}',
+    '.slides img.lxi.ok{opacity:1;animation:none}',
+    '@keyframes lxreveal{to{opacity:1}}',
+    '@media (prefers-reduced-motion:reduce){.slides.lxs:not(.ld)::after{animation:none}.slides img.lxi{transition:none}}',
     '@keyframes lxfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
     '.card.click:has(.imgwrap){animation:lxfade .35s ease both}',
     /* custom checkbox */
@@ -790,4 +797,5 @@
 })();
 
     
+
 
