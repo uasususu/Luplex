@@ -132,7 +132,14 @@ nav button[data-nav].on{background:var(--accent2-soft)!important;box-shadow:none
 .chartsvg path[stroke="#22c55e"]{stroke:var(--accent2)}
 .chartsvg stop{stop-color:var(--accent2)}
 .chartsvg circle[fill="#22c55e"]{fill:var(--accent2)}
-.agree input{accent-color:var(--accent2)!important}
+.agree{transition:border-color .2s,background-color .2s}
+.agree:has(input:checked){border-color:var(--accent2)!important;background:var(--accent2-soft)}
+.agree input{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box;flex:0 0 22px!important;width:22px!important;min-width:22px!important;height:22px!important;margin:1px 0 0!important;border:2px solid var(--muted)!important;border-radius:7px!important;background:transparent no-repeat center/14px!important;cursor:pointer;transition:background-color .2s,border-color .2s,transform .2s}
+.agree input:checked{background-color:var(--accent2)!important;border-color:var(--accent2)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c0f08' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important;animation:lxpop .28s ease}
+html[data-theme="light"] .agree input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffcf5' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
+.agree input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+@keyframes lxpop{0%{transform:scale(.8)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.agree input:checked{animation:none}}
 .agree a{color:var(--accent2)!important}
 .undobar{background:var(--text)!important;color:var(--bg)!important}
 .undobar button{color:var(--bg)!important;text-decoration:underline}
@@ -173,6 +180,7 @@ input::selection,textarea::selection,.copyable::selection{background:Highlight}
 #lb .lbback svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #lb .lbcount{position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;height:52px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;direction:ltr;z-index:1;pointer-events:none}
 </style>
+<!-- end of part 1of2forindex -->
 </head>
 <body>
 <div id="app"></div>
