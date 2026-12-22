@@ -63,8 +63,10 @@ function emptyHtml(filtered) {
 function slidesHtml(images, withCount) {
   var imgs = (images || []).filter(Boolean);
   if (!imgs.length) { return ''; }
-  var html = '<div class="slides">' + imgs.map(function (u) {
-    return '<img loading="lazy" src="' + esc(u) + '" onerror="this.style.display=\'none\'">';
+  /* Cards: the first photo loads now, the others when a finger touches the card. The listing page loads all of them. */
+  var html = '<div class="slides lxs">' + imgs.map(function (u, i) {
+    var later = !withCount && i > 0;
+    return '<img class="lxi" ' + (later ? 'data-src="' : 'loading="lazy" src="') + esc(u) + '" alt="" onload="this.classList.add(\'ok\');this.parentNode.classList.add(\'ld\')" onerror="this.style.display=\'none\'">';
   }).join('') + '</div>';
   if (imgs.length > 1) {
     html += '<div class="dots">' + imgs.map(function (u, i) { return '<span class="' + (i === 0 ? 'on' : '') + '"></span>'; }).join('') + '</div>';
@@ -78,6 +80,18 @@ function bindSlides(root) {
     if (s.getAttribute('data-sb')) { return; }
     s.setAttribute('data-sb', '1');
     var wrap = s.parentNode;
+    $$('img.lxi', s).forEach(function (im) {
+      if (im.complete && im.naturalWidth) { im.classList.add('ok'); s.classList.add('ld'); }
+    });
+    var loadRest = function () {
+      $$('img[data-src]', s).forEach(function (im) {
+        im.src = im.getAttribute('data-src');
+        im.removeAttribute('data-src');
+      });
+    };
+    ['touchstart', 'pointerdown', 'mouseenter', 'scroll'].forEach(function (ev) {
+      s.addEventListener(ev, loadRest, { once: true, passive: true });
+    });
     s.addEventListener('scroll', function () {
       var i = Math.round(Math.abs(s.scrollLeft) / Math.max(1, s.clientWidth));
       $$('.dots span', wrap).forEach(function (d, k) { d.className = k === i ? 'on' : ''; });
@@ -206,5 +220,8 @@ function verifiedBadge() {
 }
 
 // END OF FILE app_icons.js
+
+
+
 
 
