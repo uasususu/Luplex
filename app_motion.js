@@ -124,3 +124,46 @@
     if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* no haptics */ } }
   };
 }());
+/* ---------- Bounce at the top and bottom of Explore ---------- */
+(function () {
+  'use strict';
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+  var css = document.createElement('style');
+  css.textContent = 'html:has(#list),html:has(#list) body{overscroll-behavior-y:none}';
+  document.head.appendChild(css);
+  var el = null, x0 = 0, y0 = 0, start = null, pull = 0;
+  function atTop() { return window.scrollY <= 0; }
+  function atBottom() { return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1; }
+  function release() {
+    if (el && pull) {
+      el.style.transition = 'transform .5s cubic-bezier(.25,1.6,.4,1)';
+      el.style.transform = '';
+    }
+    el = null; start = null; pull = 0;
+  }
+  document.addEventListener('touchstart', function (e) {
+    var list = document.getElementById('list');
+    if (!list || e.touches.length !== 1 || !list.contains(e.target)) { el = null; return; }
+    el = list; start = null; pull = 0;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!el) { return; }
+    var x = e.touches[0].clientX, y = e.touches[0].clientY;
+    if (start === null) {
+      var dy = y - y0;
+      if (Math.abs(x - x0) > Math.abs(dy)) { if (Math.abs(x - x0) > 8) { el = null; } return; }
+      if (!((dy > 0 && atTop()) || (dy < 0 && atBottom()))) { y0 = y; x0 = x; return; }
+      start = y0; el.style.transition = 'none';
+    }
+    var d = y - start;
+    pull = d * 0.35;
+    if (pull > 90) { pull = 90; }
+    if (pull < -90) { pull = -90; }
+    if (e.cancelable) { e.preventDefault(); }
+    el.style.transform = 'translateY(' + pull + 'px)';
+  }, { passive: false });
+  document.addEventListener('touchend', release, { passive: true });
+  document.addEventListener('touchcancel', release, { passive: true });
+}());
+// end of bounce part 1of1 for app_motion.js
