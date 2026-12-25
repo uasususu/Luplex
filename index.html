@@ -74,6 +74,12 @@ label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:none;border:0;color:var(--muted);font-size:12px;padding:4px 10px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav .ic{width:26px;height:26px;margin:0}
+nav .navpic{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block;border:1.5px solid var(--border)}
+nav button.on .navpic{border-color:var(--accent2)}
+.bk [data-rq] .ic{width:17px;height:17px;margin:0;margin-inline-end:6px;vertical-align:-3px}
+.ofpick{gap:8px}.ofpick .btn{flex:1;justify-content:center}#ofbox{margin-top:8px}
+.ofallow{display:flex;gap:12px;align-items:flex-start;margin-top:10px}.ofallow input{flex:none;margin:2px 0 0;position:relative}
+.ofnote{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--accent2-soft)}.ofnote .muted{font-size:12px}
 nav button.on{color:var(--accent2);font-weight:700}
 .fab{display:flex;align-items:center;position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));inset-inline-end:16px;background:var(--accent2);color:var(--on-accent2);border:0;border-radius:999px;padding:14px 18px;font-weight:800;z-index:4}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);border:0;padding:10px 16px;border-radius:12px;max-width:90%;z-index:20;display:none;text-align:center}

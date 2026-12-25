@@ -172,8 +172,9 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
 
   function navHtml(active) {
     var items = [['explore', 'nav.explore', 'pin'], ['bookings', 'nav.bookings', 'calendar'], ['requests', 'nav.requests', 'inbox'], ['profile', 'nav.profile', 'user']];
+    var photo = (state.profile || {}).avatar_url || ((state.user || {}).user_metadata || {}).avatar_url || ((state.user || {}).user_metadata || {}).picture || '';
     return '<nav>' + items.map(function (it) {
-      return '<button data-nav="' + it[0] + '" class="' + (active === it[0] ? 'on' : '') + '">' + (it[2] === 'inbox' ? INBOX_SVG : icon(it[2])) + '<span>' + esc(t(it[1])) + '</span>' +
+      return '<button data-nav="' + it[0] + '" class="' + (active === it[0] ? 'on' : '') + '">' + (it[2] === 'inbox' ? INBOX_SVG : (it[2] === 'user' && photo ? '<img class="navpic" alt="" src="' + esc(photo) + '">' : icon(it[2]))) + '<span>' + esc(t(it[1])) + '</span>' +
         (it[0] === 'requests' && state.pendingReq > 0 ? '<i class="navbadge">' + state.pendingReq + '</i>' : '') + '</button>';
     }).join('') + '</nav>';
   }
@@ -188,6 +189,8 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
             '' +
       body + (state.user ? navHtml(active) : '');
     bindGlobalSearch();
+    var pic = $('.navpic');
+    if (pic) { pic.addEventListener('error', function () { pic.outerHTML = icon('user'); }); }
     $$('[data-nav]').forEach(function (b) {
       b.addEventListener('click', function () { go(b.getAttribute('data-nav')); });
     });

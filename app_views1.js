@@ -419,15 +419,24 @@
         (!r.is_mine ? '<button class="btn small ghost" data-rr="' + esc(r.id) + '">' + esc(t('l.report')) + '</button>' : '') + '</div>';
             }).join('') : '<p class="muted">' + esc(t('l.noReviews')) + '</p>';
 
+    var allowOffers = true;
+    try { var ao = await state.sb.from('listings').select('allow_offers').eq('id', l.id).single(); if (ao.data && ao.data.allow_offers === false) { allowOffers = false; } } catch (e) { /* keep the default */ }
+    var offerMin = Math.ceil(Number(l.price_cents) * 7 / 1000), offerMax = Math.floor(Number(l.price_cents) / 100);
+    var offerHtml = allowOffers ? '<label>' + esc(t('of.label') + ' (' + t('per.' + l.period) + ')') + '</label>' +
+      '<div class="row ofpick"><button type="button" class="btn small" id="ofsame" aria-pressed="true">' + esc(t('of.same')) + '</button><button type="button" class="btn small ghost" id="ofmine" aria-pressed="false">' + esc(t('of.mine')) + '</button></div>' +
+      '<div id="ofbox" style="display:none"><input type="number" id="ofval" inputmode="numeric" min="' + offerMin + '" max="' + offerMax + '" aria-label="' + esc(t('of.mine')) + '">' +
+      '<div class="muted" style="font-size:12px;margin-top:4px">' + esc(t('of.range', { p: money(l.price_cents), a: money(offerMin * 100), b: money(offerMax * 100) })) + '</div></div>' : '';
+
     var bookHtml = '';
     if (mine) {
       bookHtml = '<div class="card muted">' + esc(t('l.own')) + '</div>' + featureHtml(l, fprice) +
+        '<label class="card ofallow switch"><input type="checkbox" id="ofallow"' + (allowOffers ? ' checked' : '') + '><span><b>' + esc(t('of.allow')) + '</b><br><span class="muted">' + esc(t('of.allowNote')) + '</span></span></label>' +
         '<div class="sp"></div><button class="btn danger" id="dellist">' + esc(t('l.delete')) + '</button>';
     } else if (l.status === 'AVAILABLE') {
       var maxUnits = { NIGHT: 365, MONTH: 36, YEAR: 10 }[l.period];
       bookHtml = '<div class="card"><h3>' + esc(t('l.book')) + '</h3>' +
         '<label>' + esc(t('l.start')) + '</label><input type="date" id="bstart" dir="ltr" lang="en" min="' + cairoToday() + '" value="' + cairoToday() + '">' +
-        '<label>' + esc(t('l.units')) + ' (' + esc(t('per.' + l.period)) + ', 1-' + maxUnits + ')</label><input type="number" id="bunits" min="1" max="' + maxUnits + '" value="1">' +
+        '<label>' + esc(t('l.units')) + ' (' + esc(t('per.' + l.period)) + ', 1-' + maxUnits + ')</label><input type="number" id="bunits" min="1" max="' + maxUnits + '" value="1">' + offerHtml +
         '<div id="quote" class="muted" style="margin-top:10px"></div>' +
         '<p class="muted" style="margin-top:8px">' + esc(t('l.noPayNote')) + '</p>' +
         '<div class="sp"></div><button class="btn" id="bgo" style="width:100%">' + esc(t('l.confirmBook')) + '</button></div>';
@@ -534,19 +543,49 @@
         if (ok) { toast(t('l.deleted')); state.cache = {}; history.back(); }
       });
     }
+    var ofa = $('#ofallow');
+    if (ofa) {
+      ofa.addEventListener('change', async function () {
+        var done = await guard(function () { return rpcVoid('set_allow_offers', { p_listing_id: l.id, p_allow: ofa.checked }); });
+        if (done === null) { ofa.checked = !ofa.checked; } else { toast(t('of.saved')); }
+      });
+    }
     var bgo = $('#bgo');
     if (bgo) {
+      var offering = false;
+      var offerValue = function () { var x = Number(($('#ofval') || {}).value); return x >= offerMin && x <= offerMax ? Math.round(x * 100) : null; };
       var showTotal = function () {
         var units = parseInt($('#bunits').value, 10);
-        $('#quote').innerHTML = units > 0 ? '<div class="spread"><span>' + esc(t('l.total')) + '</span><b>' + esc(money(Number(l.price_cents) * units)) + '</b></div>' : '';
+        var unit = offering && offerValue() !== null ? offerValue() : Number(l.price_cents);
+        $('#quote').innerHTML = units > 0 ? '<div class="spread"><span>' + esc(t('l.total')) + '</span><b>' + esc(money(unit * units)) + '</b></div>' : '';
       };
       $('#bunits').addEventListener('input', showTotal);
       $('#bunits').addEventListener('change', showTotal);
+      if ($('#ofmine')) {
+        var pick = function (mineSel) {
+          offering = mineSel;
+          $('#ofmine').classList.toggle('ghost', !mineSel);
+          $('#ofsame').classList.toggle('ghost', mineSel);
+          $('#ofmine').setAttribute('aria-pressed', String(mineSel));
+          $('#ofsame').setAttribute('aria-pressed', String(!mineSel));
+          $('#ofbox').style.display = mineSel ? 'block' : 'none';
+          bgo.textContent = t(mineSel ? 'of.send' : 'l.confirmBook');
+          showTotal();
+        };
+        $('#ofsame').addEventListener('click', function () { pick(false); });
+        $('#ofmine').addEventListener('click', function () { pick(true); });
+        $('#ofval').addEventListener('input', showTotal);
+      }
       showTotal();
       bgo.addEventListener('click', async function () {
+        var args = { p_listing_id: l.id, p_units: parseInt($('#bunits').value, 10), p_starts_on: $('#bstart').value };
+        if (offering) {
+          args.p_offer_cents = offerValue();
+          if (args.p_offer_cents === null) { toast(t('err.OFFER_OUT_OF_RANGE')); return; }
+        }
         bgo.disabled = true;
         var id = await guard(function () {
-          return rpc('request_booking', { p_listing_id: l.id, p_units: parseInt($('#bunits').value, 10), p_starts_on: $('#bstart').value });
+          return rpc('request_booking', args);
         });
         if (id) { toast(t('l.booked')); go('requests', {}, true); } else { bgo.disabled = false; }
       });
@@ -896,6 +935,8 @@
     var all = await loadMyBookings();
     if (all === null) { return; }
     var rows = all.filter(function (b) { return REQUEST_STATUSES.indexOf(b.status) >= 0; });
+    var offers = {};
+    try { (await rpc('my_offers') || []).forEach(function (o) { offers[o.booking_id] = o; }); } catch (e) { /* totals are still correct */ }
     var waiting = rows.filter(function (b) { return b.my_role === 'HOST' && b.status === 'REQUESTED'; });
         function isDis(b) { return b.status === 'DECLINED' || b.status === 'EXPIRED'; }
     function visibleRows() { var d = dismissedList(); return rows.filter(function (b) { return !(isDis(b) && d.indexOf(b.id) >= 0); }); }
@@ -908,9 +949,12 @@
       var declined = b.status === 'DECLINED';
                     var dis = isDis(b);
       var actions = '';
+      var of = offers[b.id];
+      var ofBox = of ? '<div class="ofnote"><div class="spread"><b>' + esc(t(host ? 'of.theirs' : 'of.yours')) + '</b><b>' + esc(money(of.offer_cents) + ' / ' + t('per.' + of.period)) + '</b></div>' +
+        '<div class="muted">' + esc(t('of.listed', { p: money(of.listed_cents) + ' / ' + t('per.' + of.period), n: Math.round((1 - of.offer_cents / of.listed_cents) * 100) })) + '</div></div>' : '';
       if (host && pending) {
-        actions += '<button class="btn small" data-rq="accept" data-id="' + esc(b.id) + '">✔️ ' + esc(t('rq.accept')) + '</button>' +
-          '<button class="btn small ghost declinebtn" data-rq="decline" data-id="' + esc(b.id) + '">🚫 ' + esc(t('rq.decline')) + '</button>';
+        actions += '<button class="btn small" data-rq="accept" data-id="' + esc(b.id) + '">' + icon('check') + esc(t(of ? 'of.accept' : 'rq.accept')) + '</button>' +
+          '<button class="btn small ghost declinebtn" data-rq="decline" data-id="' + esc(b.id) + '">' + icon('ban') + esc(t('rq.decline')) + '</button>';
       }
       if (pending) { actions += '<button class="btn small ghost" data-rq="chat" data-id="' + esc(b.id) + '">' + esc(t('b.chat')) + '</button>'; }
                     if (dis) { actions += '<button class="btn small ghost" data-rq="dismiss" data-id="' + esc(b.id) + '">' + esc(tf('b.dismiss', 'Dismiss', 'إخفاء')) + '</button>'; }
@@ -921,7 +965,7 @@
         '<div class="card bkmore' + (declined ? ' expired' : '') + '">' +
         '<div class="muted">' + esc(t(host ? 'rq.from' : 'rq.to')) + ': ' + esc(b.other_party_name) + '</div>' +
         '<div class="muted">' + esc(t('b.dates', { a: fmtDate(b.starts_on), b: fmtDate(b.ends_on) })) + ' · ' + esc(b.units + ' ' + t('per.' + b.period)) + '</div>' +
-        '<div>' + esc(t('l.total')) + ': <b>' + esc(money(b.total_cents)) + '</b></div>' +
+        '<div>' + esc(t('l.total')) + ': <b>' + esc(money(b.total_cents)) + '</b></div>' + ofBox +
         (pending && b.expires_at ? '<div class="muted">' + esc(t('rq.respondBy', { d: fmtDateTime(b.expires_at) })) + '</div>' : '') +
         (actions ? '<div class="row" style="margin-top:8px">' + actions + '</div>' : '') + '</div></div>';
     }
