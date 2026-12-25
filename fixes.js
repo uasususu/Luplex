@@ -33,6 +33,8 @@
   I18N.ar['of.accept'] = 'قبول العرض';
   I18N.ar['err.OFFER_OUT_OF_RANGE'] = 'يجب أن يكون عرضك بين 70% و100% من السعر المعلن.';
   I18N.ar['err.OFFERS_OFF'] = 'هذا المضيف لا يستقبل عروضاً.';
+  I18N.en['err.LINKS_NOT_ALLOWED'] = 'Links aren\'t allowed. Remove it and try again.';
+  I18N.ar['err.LINKS_NOT_ALLOWED'] = 'الروابط غير مسموحة. احذف الرابط وحاول مرة أخرى.';
   I18N.en['err.TOO_FAST'] = 'You are sending messages too fast. Wait a moment.';
   I18N.ar['err.TOO_FAST'] = 'أنت ترسل الرسائل بسرعة كبيرة. انتظر لحظة.';
 
