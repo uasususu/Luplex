@@ -35,6 +35,8 @@
   I18N.ar['err.OFFERS_OFF'] = 'هذا المضيف لا يستقبل عروضاً.';
   I18N.en['err.LINKS_NOT_ALLOWED'] = 'Links aren\'t allowed. Remove it and try again.';
   I18N.ar['err.LINKS_NOT_ALLOWED'] = 'الروابط غير مسموحة. احذف الرابط وحاول مرة أخرى.';
+  I18N.en['err.DAILY_LIMIT'] = 'You reached the daily limit. Try again tomorrow.';
+  I18N.ar['err.DAILY_LIMIT'] = 'وصلت إلى الحد اليومي. حاول مرة أخرى غداً.';
   I18N.en['err.TOO_FAST'] = 'You are sending messages too fast. Wait a moment.';
   I18N.ar['err.TOO_FAST'] = 'أنت ترسل الرسائل بسرعة كبيرة. انتظر لحظة.';
 

@@ -4,7 +4,7 @@ I18N.ar = {
       loading: 'جارٍ التحميل…', back: 'رجوع', currency: 'ج.م', retry: 'حاول مرة أخرى', cancel: 'إلغاء',
       'nav.explore': 'استكشف', 'nav.bookings': 'الحجوزات', 'nav.wallet': 'المحفظة', 'nav.profile': 'حسابي',
       'auth.login': 'تسجيل الدخول', 'auth.signup': 'إنشاء حساب', 'auth.name': 'الاسم الكامل', 'auth.email': 'البريد الإلكتروني',
-      'auth.phone': 'رقم الهاتف', 'auth.password': 'كلمة المرور (٦ أحرف على الأقل)',
+      'auth.phone': 'رقم الهاتف', 'auth.password': 'كلمة المرور (8 أحرف على الأقل للحسابات الجديدة)',
       'auth.noAccount': 'ليس لديك حساب؟ أنشئ حساباً', 'auth.haveAccount': 'لديك حساب؟ سجّل الدخول',
       'auth.checkEmail': 'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.',
       'auth.phoneTaken': 'رقم الهاتف هذا مسجّل بالفعل.', 'auth.invalid': 'يرجى ملء جميع الحقول بشكل صحيح.',

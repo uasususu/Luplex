@@ -6,7 +6,7 @@ I18N.en = {
       loading: 'Loading…', back: 'Back', currency: 'EGP', retry: 'Try again', cancel: 'Cancel',
       'nav.explore': 'Explore', 'nav.bookings': 'Bookings', 'nav.wallet': 'Wallet', 'nav.profile': 'Profile',
       'auth.login': 'Log in', 'auth.signup': 'Sign up', 'auth.name': 'Full name', 'auth.email': 'Email',
-      'auth.phone': 'Phone number', 'auth.password': 'Password (min 6 characters)',
+      'auth.phone': 'Phone number', 'auth.password': 'Password (8+ characters for new accounts)',
       'auth.noAccount': "Don't have an account? Sign up", 'auth.haveAccount': 'Have an account? Log in',
       'auth.checkEmail': 'Account created. Check your email to confirm it, then log in.',
       'auth.phoneTaken': 'That phone number is already registered.', 'auth.invalid': 'Please fill in every field correctly.',

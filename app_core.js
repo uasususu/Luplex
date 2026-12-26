@@ -288,7 +288,7 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
           if (name.length < 2 || name.length > 60) { bad.push('#name'); }
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { bad.push('#email'); }
           if (!/^\+?[0-9]{7,15}$/.test(phone)) { bad.push('#phone'); }
-          if (pass.length < 6) { bad.push('#pass'); }
+          if (pass.length < 8) { bad.push('#pass'); }
           if (bad.length) { lxShake(bad); toast(t('auth.invalid')); btn.disabled = false; return; }
           var free = await rpc('check_phone_available', { p_phone: phone });
           if (!free) { toast(t('auth.phoneTaken')); btn.disabled = false; return; }
@@ -355,6 +355,12 @@ if (typeof window.lxHold !== 'function') { window.lxHold = function (btn, done) 
       .map(function (x) { return x.r; });
     return top.concat(rest);
   }
+var PAGE = 20, lxPg = { key: '', limit: PAGE };
+  function pageLimit(f) {
+    var key = JSON.stringify([f.city, f.period, f.min, f.max, f.search, f.liked]);
+    if (key !== lxPg.key) { lxPg = { key: key, limit: PAGE }; }
+    return lxPg.limit;
+  }
 async function fetchListings(f) {
     var attempts = [
       { p_city: f.city || null, p_period: f.period || null, p_min_cents: f.min, p_max_cents: f.max, p_search: f.search || null, p_only_liked: f.liked === true },
@@ -363,7 +369,9 @@ async function fetchListings(f) {
                             ];
     var res = null;
     for (var i = 0; i < attempts.length; i++) {
-      res = await state.sb.rpc('list_listings', attempts[i]);
+      var query = state.sb.rpc('list_listings', attempts[i]);
+      if (query.range) { query = query.range(0, pageLimit(f) - 1); }
+      res = await query;
       var missing = res.error && (res.error.code === 'PGRST202' || /Could not find the function/i.test(res.error.message || ''));
       if (!missing) { break; }
     }
@@ -666,6 +674,10 @@ async function fetchListings(f) {
             paintAlertNote(filtered && !f.liked);
             paintWelcome(filtered);
       el.innerHTML = rows.length ? rows.map(cardHtml).join('') : emptyHtml(filtered);
+      if (rows.length >= pageLimit(f)) {
+        el.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" id="more" style="width:100%;margin-top:12px">' + esc(fAr ? 'عرض المزيد' : 'Load more') + '</button>');
+        $('#more').addEventListener('click', function () { this.disabled = true; lxPg.limit += PAGE; loadList(); });
+      }
       var fd = $('#fdone');
       if (fd) { fd.textContent = rows.length === 1 ? (fAr ? 'عرض إعلان واحد' : 'Show 1 place') : (fAr ? 'عرض ' + rows.length + ' إعلانات' : 'Show ' + rows.length + ' places'); }
       var cf = $('#clearf');

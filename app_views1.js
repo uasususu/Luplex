@@ -1290,7 +1290,7 @@
           var bad = [];
           if (name.length < 2 || name.length > 60) { bad.push('#name'); }
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { bad.push('#email'); }
-          if (pass.length < 6) { bad.push('#pass'); }
+          if (pass.length < 8) { bad.push('#pass'); }
           if (bad.length) { lxShake(bad); toast(t('auth.invalid')); btn.disabled = false; return; }
           var su = await state.sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: window.location.origin + window.location.pathname, data: { full_name: name } } });
           if (su.error) { toast(su.error.message); btn.disabled = false; return; }
