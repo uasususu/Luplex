@@ -1180,6 +1180,7 @@
     st.id = 'authStyles';
     st.textContent = [
       '.top .row{display:flex;align-items:center;gap:8px;width:100%}',
+      '.authwrap a{color:var(--accent2)}',
       '.top .row h1{flex:1;min-width:0}',
       '.topactions{display:flex;align-items:center;gap:14px;margin-inline-start:auto}',
       '.topbtn{position:relative;background:none;border:0;padding:6px;color:inherit;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}',
@@ -1245,115 +1246,28 @@
     return GOOGLE_BTN_HTML.replace('%GOOGLE%', esc(t('auth.google')));
   }
 
-  function viewAuth(mode) {
+  function viewAuth() {
     ensureAuthStyles();
-    var signup = mode === 'signup';
-    var google = cfg.GOOGLE_LOGIN === true;
+    var ar = lang === 'ar';
     app.innerHTML =
-      '<div class="authwrap">' +
-      '<div class="authtop">' + themeButtonHtml('themeA') + '<button class="btn small ghost" id="langBtn">' + (lang === 'ar' ? 'EN' : 'عربي') + '</button></div>' +
+      '<div class="authwrap" style="min-height:calc(100vh - 40px);display:flex;flex-direction:column">' +
+      '<div class="authtop">' + themeButtonHtml('themeA') + '<button class="btn small ghost" id="langBtn">' + (ar ? 'EN' : 'عربي') + '</button></div>' +
+      '<div style="flex:1;display:flex;flex-direction:column;justify-content:center">' +
       '<div class="authhero">' + LUPLEX_ART + '</div>' +
-      '<h1>' + esc(t('auth.welcome')) + '</h1>' +
-      '<p class="muted authsub">' + esc(t('auth.tagline')) + '</p>' +
-      (google ? googleButtonHtml() + '<div class="author">' + esc(t('auth.or')) + '</div>' : '') +
-      (signup ? '<label>' + esc(t('auth.name')) + '</label><input id="name" autocomplete="name">' : '') +
-      '<label>' + esc(t('auth.email')) + '</label><input id="email" type="email" autocomplete="email">' +
-      '<label>' + esc(t('auth.password')) + '</label><input id="pass" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '">' +
-      (signup ? legalAgreeHtml() : '') +
-      '<div class="sp"></div><button class="btn" id="go" style="width:100%">' + esc(signup ? t('auth.signup') : t('auth.login')) + '</button>' +
-      '<div class="sp"></div><button class="btn ghost" id="swap" style="width:100%">' + esc(signup ? t('auth.haveAccount') : t('auth.noAccount')) + '</button>' +
-      '</div>';
-    $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewAuth(mode); });
-    $('#themeA').addEventListener('click', function () { toggleTheme(); viewAuth(mode); });
-    $('#swap').addEventListener('click', function () { viewAuth(signup ? 'login' : 'signup'); });
-    if (signup) {
-      var agree = $('#agree');
-      var syncAgree = function () { $('#go').disabled = !agree.checked; var g = $('#gbtn'); if (g) { g.disabled = !agree.checked; } };
-      agree.addEventListener('change', syncAgree);
-      syncAgree();
-    }
-    var gb = $('#gbtn');
-    if (gb) {
-      gb.addEventListener('click', async function () {
-        var g = await state.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
-        if (g.error) { toast(g.error.message); }
-      });
-    }
-    $('#go').addEventListener('click', async function () {
-      var btn = $('#go');
-      var email = $('#email').value.trim().toLowerCase();
-      var pass = $('#pass').value;
-      btn.disabled = true;
-      try {
-        if (signup) {
-          var name = $('#name').value.trim();
-          var bad = [];
-          if (name.length < 2 || name.length > 60) { bad.push('#name'); }
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { bad.push('#email'); }
-          if (pass.length < 8) { bad.push('#pass'); }
-          if (bad.length) { lxShake(bad); toast(t('auth.invalid')); btn.disabled = false; return; }
-          var su = await state.sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: window.location.origin + window.location.pathname, data: { full_name: name } } });
-          if (su.error) { toast(su.error.message); btn.disabled = false; return; }
-          if (!su.data.session) { viewVerifyEmail(email); return; }
-        } else {
-          var li = await state.sb.auth.signInWithPassword({ email: email, password: pass });
-          if (li.error) {
-            if (li.error.code === 'email_not_confirmed' || /not confirmed/i.test(li.error.message || '')) { viewVerifyEmail(email); return; }
-            lxShake(['#email', '#pass']); toast(li.error.message); btn.disabled = false; return;
-          }
-        }
-        await afterLogin();
-      } catch (error) {
-        toast(errMsg(error));
-        btn.disabled = false;
-      }
+      '<h1 style="text-align:center">' + esc(t('auth.welcome')) + '</h1>' +
+      '<p class="muted authsub" style="text-align:center">' + esc(ar ? 'اعثر على مكانك القادم في مصر.' : 'Find your next place in Egypt.') + '</p></div>' +
+      googleButtonHtml().replace('style="', 'style="min-height:54px;border-radius:999px;') +
+      '<p class="muted" style="text-align:center;font-size:12px;line-height:1.7;margin:14px 8px 8px">' +
+      (ar ? 'بالمتابعة فإنك توافق على ' : 'By continuing you agree to the ') + legalLink('terms.html', 'auth.terms') + (ar ? ' و' : ', ') + legalLink('privacy.html', 'auth.privacy') + (ar ? ' و' : ' and ') + legalLink('refund.html', 'auth.refund') + '.</p></div>';
+    $('#langBtn').addEventListener('click', function () { setLang(ar ? 'en' : 'ar'); viewAuth(); });
+    $('#themeA').addEventListener('click', function () { toggleTheme(); viewAuth(); });
+    $('#gbtn').addEventListener('click', async function () {
+      var g = await state.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
+      if (g.error) { toast(g.error.message); }
     });
   }
 
-  function viewVerifyEmail(email) {
-    ensureAuthStyles();
-    app.innerHTML =
-      '<div class="authwrap">' +
-      '<div class="authtop">' + themeButtonHtml('themeA') + '<button class="btn small ghost" id="langBtn">' + (lang === 'ar' ? 'EN' : 'عربي') + '</button></div>' +
-      '<div class="authhero">' + LUPLEX_ART + '</div>' +
-      '<h1>' + esc(tf('ve.title', 'Check your email', 'تحقق من بريدك')) + '</h1>' +
-      '<p class="muted authsub">' + esc(tf('ve.text', 'We sent a confirmation link to', 'أرسلنا رابط التأكيد إلى')) + '</p>' +
-      '<p dir="ltr" style="text-align:center;font-weight:700;margin:2px 0 10px;word-break:break-all;color:var(--text)">' + esc(email) + '</p>' +
-      '<p class="muted authsub">' + esc(tf('ve.hint', 'Open it to finish creating your account. Not there? Check your spam folder.', 'افتحه لإكمال إنشاء حسابك. لم يصلك؟ تحقق من مجلد الرسائل غير المرغوبة.')) + '</p>' +
 // end of part 6of7forappviews1
-      '<div class="sp"></div><button class="btn" id="vresend" style="width:100%"></button>' +
-      '<div class="sp"></div><button class="btn ghost" id="vlogin" style="width:100%">' + esc(tf('ve.done', 'I confirmed it, sign in', 'أكدت بريدي، تسجيل الدخول')) + '</button>' +
-      '<div class="sp"></div><button class="btn ghost" id="vchange" style="width:100%">' + esc(tf('ve.change', 'Use a different email', 'استخدام بريد آخر')) + '</button>' +
-      '</div>';
-    $('#langBtn').addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); viewVerifyEmail(email); });
-    $('#themeA').addEventListener('click', function () { toggleTheme(); viewVerifyEmail(email); });
-    $('#vlogin').addEventListener('click', function () { viewAuth('login'); });
-    $('#vchange').addEventListener('click', function () { viewAuth('signup'); });
-    var rb = $('#vresend');
-    var left = 30;
-    function tick() {
-      if (!document.body.contains(rb)) { return; }
-      if (left > 0) {
-        rb.disabled = true;
-        rb.textContent = tf('ve.wait', 'Resend email in {n}s', 'إعادة الإرسال بعد {n} ث').replace('{n}', left);
-        left -= 1;
-        setTimeout(tick, 1000);
-      } else {
-        rb.disabled = false;
-        rb.textContent = tf('ve.resend', 'Resend email', 'إعادة إرسال البريد');
-      }
-    }
-    tick();
-    rb.addEventListener('click', async function () {
-      rb.disabled = true;
-      try {
-        var r = await state.sb.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
-        if (r.error) { toast(r.error.message); } else { toast(tf('ve.sent', 'Email sent again.', 'تم إرسال البريد مرة أخرى.')); }
-      } catch (e) { toast(errMsg(e)); }
-      left = 60;
-      tick();
-    });
-  }
 
 
   function viewPhone() {
